@@ -8,6 +8,9 @@ import type { Page } from '@playwright/test';
 const configure = (page: Page, env: Record<string, unknown>) =>
   setRuntimeEnv(page, { APP_NAME: 'TekoApp Backoffice', ENVIRONMENT: 'e2e', ...env });
 
+// El login con `?error` se queda en la app (sin redirigir a guardian).
+const LOGIN = '/auth/login?error=login_failed';
+
 const rootBrand = (page: Page) => page.locator('html');
 
 test.describe('marca desde config', () => {
@@ -21,7 +24,7 @@ test.describe('marca desde config', () => {
         light: { primary: 'oklch(0.5 0.2 30)' },
       },
     });
-    await page.goto('/auth/login');
+    await page.goto(LOGIN);
     await expect(rootBrand(page)).toHaveAttribute('data-knx-brand', 'inline-co');
     await expect(page).toHaveTitle('Inline Portal');
     // `<style>` no es visible: se lee su textContent.
@@ -36,7 +39,7 @@ test.describe('marca desde config', () => {
 
   test('BRAND_URL: descarga el JSON y aplica la marca', async ({ page }) => {
     await configure(page, { BRAND_URL: '/config/brand-acme.json' });
-    await page.goto('/auth/login');
+    await page.goto(LOGIN);
     await expect(rootBrand(page)).toHaveAttribute('data-knx-brand', 'acme');
     await expect(page).toHaveTitle('Acme Portal');
   });
@@ -46,7 +49,7 @@ test.describe('marca desde config', () => {
       BRAND: { id: 'gana-inline', name: 'Inline' },
       BRAND_URL: '/config/brand-acme.json',
     });
-    await page.goto('/auth/login');
+    await page.goto(LOGIN);
     await expect(rootBrand(page)).toHaveAttribute('data-knx-brand', 'gana-inline');
   });
 
@@ -55,8 +58,8 @@ test.describe('marca desde config', () => {
     problems,
   }) => {
     await configure(page, { BRAND_URL: '/config/brand-invalid.json' });
-    await page.goto('/auth/login');
-    await expect(page.getByText(/Continuar con guardian/)).toBeVisible();
+    await page.goto(LOGIN);
+    await expect(page.getByRole('button', { name: 'Reintentar' })).toBeVisible();
     await expect(rootBrand(page)).toHaveAttribute('data-knx-brand', 'default');
     await expect(page).not.toHaveTitle('Evil Portal');
     expect(
@@ -64,7 +67,7 @@ test.describe('marca desde config', () => {
     ).toBe(true);
 
     await configure(page, { BRAND_URL: '/config/no-existe.json' });
-    await page.goto('/auth/login');
+    await page.goto(LOGIN);
     await expect(rootBrand(page)).toHaveAttribute('data-knx-brand', 'default');
   });
 });

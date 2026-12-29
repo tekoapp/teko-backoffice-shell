@@ -4,8 +4,8 @@ import { expect, expectA11y, test } from '@konnectere/e2e-kit';
 // propias del shell, con sesión simulada sin IdP (sessionStorage que leen los mocks MSW).
 
 test('login: sin problemas básicos de accesibilidad', async ({ page }) => {
-  await page.goto('/auth/login');
-  await expect(page.getByText(/Continuar con guardian/)).toBeVisible();
+  await page.goto('/auth/login?error=login_failed');
+  await expect(page.getByRole('button', { name: 'Reintentar' })).toBeVisible();
   await expectA11y(page);
 });
 
