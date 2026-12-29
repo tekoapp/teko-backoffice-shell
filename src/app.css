@@ -1,5 +1,10 @@
 @import 'tailwindcss';
 @import '@konnectere/ui/theme.css';
+/* Poppins (OFL) servida por la propia app: sin pedidos a terceros. */
+@import '@fontsource/poppins/latin-400.css';
+@import '@fontsource/poppins/latin-500.css';
+@import '@fontsource/poppins/latin-600.css';
+@import '@fontsource/poppins/latin-700.css';
 @source '../node_modules/@konnectere/ui/dist';
 @source '../node_modules/@konnectere/auth-web/dist';
 /* mfe:sources:start */
@@ -7,3 +12,8 @@
 @source '../node_modules/@tekoapp/finance-web/dist';
 @source '../node_modules/@tekoapp/catalogs-web/dist';
 /* mfe:sources:end */
+
+/* Fuente de la marca. Va sin capa para ganar a la que declara el tema de la UI. */
+:root {
+  --knx-font-sans: 'Poppins', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}

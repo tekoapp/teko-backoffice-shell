@@ -23,7 +23,9 @@
     "test": "vitest run --coverage",
     "test:watch": "vitest",
     "e2e": "playwright test",
-    "e2e:real": "E2E_REAL=true playwright test --grep @real",
+    "e2e:real": "node scripts/run-e2e-real.mjs",
+    "e2e:stack": "node scripts/guardian-bootstrap.mjs",
+    "e2e:stack:down": "docker compose --env-file e2e/.state/compose.env -f e2e/docker-compose.e2e.yml down",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "verify:forbidden": "node scripts/check-forbidden.mjs",
@@ -36,6 +38,7 @@
     "mfe:sync-channel": "node scripts/mfe/cli.mjs sync-channel"
   },
   "dependencies": {
+    "@fontsource/poppins": "5.3.1",
     "@konnectere/auth-web": "npm:@konnectere/konnectere-auth-web@1.1.0",
     "@konnectere/contracts": "npm:@konnectere/konnectere-contracts@^1.16.0",
     "@konnectere/ui": "npm:@konnectere/konnectere-ui@^1.1.0",
