@@ -1,6 +1,8 @@
-# Plantilla TekoApp Backoffice: release con semantic-release (master = estable, qa = next, develop = beta).
-# App (web/bff): sólo tag + CHANGELOG; construye la imagen (docker.yml) y, si existe k8s/, despliega
-# (deploy.yml se saltea solo si falta el secret KUBE_CONFIG_B64).
+# Release con semantic-release: master = estable (latest), qa = next, develop = beta.
+# Aplicación: tag y GitHub Release, sin publicar en npm; después construye la imagen (sin push).
+# El commit de release (CHANGELOG.md y package.json) necesita el secreto GH_TOKEN porque las ramas están protegidas;
+# sin él se saltea ese commit con un aviso y el release sigue (la versión la llevan los tags).
+# Interruptores (variables de org o repo; ausente = encendido): ver README, "GitHub Actions".
 name: Release
 
 on:
@@ -15,26 +17,29 @@ permissions:
   contents: write
   issues: write
   pull-requests: write
-  packages: write
-  id-token: write
+  packages: read
 
 jobs:
   release:
+    if: vars.ACTIONS_ENABLED != 'false' && (github.event.repository.private != true || vars.ACTIONS_ON_PRIVATE == 'true') && vars.RELEASE_ENABLED != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     outputs:
       released: ${{ steps.release.outputs.released }}
-      version: ${{ steps.release.outputs.version }}
-      has_docker: ${{ steps.detect.outputs.has_docker }}
+    env:
+      HAS_GH_TOKEN: ${{ secrets.GH_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-          persist-credentials: true
+          token: ${{ secrets.GH_TOKEN || github.token }}
+      - name: Aviso sin GH_TOKEN
+        if: env.HAS_GH_TOKEN != 'true'
+        run: echo "::warning title=Pendiente secreto GH_TOKEN::Se omite el commit de release (CHANGELOG.md y package.json)."
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
-          # semantic-release 26 exige Node >= 26.13 (el runtime de la app sigue en Node 24).
+          # semantic-release 26 exige Node >= 26.13 (el runtime sigue en Node 24).
           node-version: 26
           cache: pnpm
           registry-url: https://npm.pkg.github.com
@@ -43,45 +48,25 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.PACKAGES_TOKEN || secrets.GITHUB_TOKEN }}
       - run: pnpm build
-      - name: Detectar Dockerfile
-        id: detect
-        run: echo "has_docker=$([ -f Dockerfile ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
       - name: semantic-release
         id: release
         run: |
-          before="$(git rev-parse HEAD)"
+          before="$(git tag --points-at HEAD)"
           pnpm exec semantic-release
-          git pull --ff-only
-          after="$(git rev-parse HEAD)"
+          after="$(git tag --points-at HEAD)"
           if [ "$before" != "$after" ]; then released=true; else released=false; fi
           echo "released=$released" >> "$GITHUB_OUTPUT"
-          echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_COMMIT: ${{ env.HAS_GH_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GH_TOKEN || github.token }}
 
   docker:
     needs: release
-    if: needs.release.outputs.released == 'true' && needs.release.outputs.has_docker == 'true'
+    if: vars.ACTIONS_ENABLED != 'false' && (github.event.repository.private != true || vars.ACTIONS_ON_PRIVATE == 'true') && vars.DOCKER_ENABLED != 'false' && needs.release.outputs.released == 'true'
     uses: ./.github/workflows/docker.yml
     with:
       ref: ${{ github.ref_name }}
-      version: ${{ needs.release.outputs.version }}
     permissions:
       contents: read
-      packages: write
-      id-token: write
-      attestations: write
-      security-events: write
-    secrets: inherit
-
-  deploy:
-    needs: [release, docker]
-    if: needs.release.outputs.released == 'true' && needs.release.outputs.has_docker == 'true'
-    uses: ./.github/workflows/deploy.yml
-    with:
-      ref: ${{ github.ref_name }}
-      version: ${{ needs.release.outputs.version }}
-    permissions:
-      contents: read
+      packages: read
     secrets: inherit

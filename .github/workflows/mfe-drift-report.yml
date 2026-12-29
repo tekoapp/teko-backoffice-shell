@@ -15,7 +15,7 @@ permissions:
 jobs:
   drift:
     # A nivel de job: con la variable apagada el job se omite y no consume minutos.
-    if: vars.MFE_DRIFT_REPORT == 'true'
+    if: vars.ACTIONS_ENABLED != 'false' && (github.event.repository.private != true || vars.ACTIONS_ON_PRIVATE == 'true') && vars.MFE_DRIFT_REPORT == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:

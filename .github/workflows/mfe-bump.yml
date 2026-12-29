@@ -2,7 +2,10 @@
 # Lo dispara el MFE (repository_dispatch mfe-release) o se corre a mano. Crea mfe/<id>-web-<versión> desde la rama
 # destino (beta->develop, next->qa, latest->master), instala la versión exacta con el alias
 # @tekoapp/<id>-web, abre (o actualiza) el PR y, en modo auto-merge, espera los checks y mergea con merge commit.
-# Si el MFE no está registrado falla: hay que usar `pnpm mfe:add` primero. Secret requerido: PACKAGES_TOKEN (scope repo).
+# Si el MFE no está registrado falla: hay que usar `pnpm mfe:add` primero.
+# Secretos: GH_TOKEN (git y PRs) y PACKAGES_TOKEN (instalar @tekoapp).
+# APAGADO por defecto: se enciende con la variable MFE_NOTIFY_ENABLED=true.
+# Interruptores (variables de org o repo; ausente = encendido): ver README, "GitHub Actions".
 name: MFE bump
 
 on:
@@ -42,28 +45,37 @@ permissions:
 
 jobs:
   bump:
+    if: vars.ACTIONS_ENABLED != 'false' && (github.event.repository.private != true || vars.ACTIONS_ON_PRIVATE == 'true') && vars.MFE_NOTIFY_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
-      GH_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
+      GH_TOKEN: ${{ secrets.GH_TOKEN }}
+      HAS_GH_TOKEN: ${{ secrets.GH_TOKEN != '' }}
       MFE_PACKAGE: ${{ github.event.client_payload.package || inputs.package }}
       MFE_VERSION: ${{ github.event.client_payload.version || inputs.version }}
       MFE_CHANNEL: ${{ github.event.client_payload.channel || inputs.channel }}
       MFE_MODE: ${{ github.event.client_payload.mode || inputs.mode }}
     steps:
+      - name: Aviso sin GH_TOKEN
+        if: env.HAS_GH_TOKEN != 'true'
+        run: echo "::warning title=Pendiente secreto GH_TOKEN::Se omite este workflow."
       # La rama por defecto trae los scripts; bump.mjs hace el checkout de la rama destino por su cuenta.
       - uses: actions/checkout@v7
+        if: env.HAS_GH_TOKEN == 'true'
         with:
           fetch-depth: 0
-          token: ${{ secrets.PACKAGES_TOKEN }}
+          token: ${{ secrets.GH_TOKEN }}
       - uses: pnpm/action-setup@v6
+        if: env.HAS_GH_TOKEN == 'true'
       - uses: actions/setup-node@v7
+        if: env.HAS_GH_TOKEN == 'true'
         with:
           node-version-file: .nvmrc
           cache: pnpm
           registry-url: https://npm.pkg.github.com
           scope: '@tekoapp'
       - name: Instalar el MFE y abrir el PR
+        if: env.HAS_GH_TOKEN == 'true'
         run: node scripts/mfe/bump.mjs
         env:
           NODE_AUTH_TOKEN: ${{ secrets.PACKAGES_TOKEN }}

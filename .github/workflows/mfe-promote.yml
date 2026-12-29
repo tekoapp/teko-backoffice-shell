@@ -2,7 +2,8 @@
 # Un PR normal develop->qa o qa->master arrastra package.json, pnpm-lock.yaml y CHANGELOG.md de la rama origen. Este workflow
 # corta prom/<from>-to-<to> desde el destino, mergea el origen, restaura esos tres archivos del destino y abre el PR.
 # También hace el back-merge (master->qa, qa->develop). Mergear el PR resultante con merge commit.
-# Secret requerido: PACKAGES_TOKEN (scope repo): un PR abierto con GITHUB_TOKEN no dispararía el CI.
+# Secreto: GH_TOKEN (contents y pull-requests de este repo): un PR abierto con GITHUB_TOKEN no dispararía el CI.
+# Interruptores (variables de org o repo; ausente = encendido): ver README, "GitHub Actions".
 name: MFE promote
 
 on:
@@ -24,22 +25,31 @@ permissions:
 
 jobs:
   promote:
+    if: vars.ACTIONS_ENABLED != 'false' && (github.event.repository.private != true || vars.ACTIONS_ON_PRIVATE == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      GH_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
+      GH_TOKEN: ${{ secrets.GH_TOKEN }}
+      HAS_GH_TOKEN: ${{ secrets.GH_TOKEN != '' }}
       PROMOTION: ${{ inputs.promotion }}
     steps:
+      - name: Aviso sin GH_TOKEN
+        if: env.HAS_GH_TOKEN != 'true'
+        run: echo "::warning title=Pendiente secreto GH_TOKEN::Se omite este workflow."
       - uses: actions/checkout@v7
+        if: env.HAS_GH_TOKEN == 'true'
         with:
           fetch-depth: 0
-          token: ${{ secrets.PACKAGES_TOKEN }}
+          token: ${{ secrets.GH_TOKEN }}
       - uses: actions/setup-node@v7
+        if: env.HAS_GH_TOKEN == 'true'
         with:
           node-version-file: .nvmrc
       - name: Configurar git
+        if: env.HAS_GH_TOKEN == 'true'
         run: |
           git config user.name teko-backoffice-bot
           git config user.email teko-backoffice-bot@users.noreply.github.com
       - name: Preparar la rama y abrir el PR
+        if: env.HAS_GH_TOKEN == 'true'
         run: node scripts/mfe/promote.mjs --from "${PROMOTION%%-to-*}" --to "${PROMOTION##*-to-}"

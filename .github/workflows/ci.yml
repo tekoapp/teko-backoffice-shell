@@ -1,8 +1,7 @@
-# teko-backoffice:keep
-# CI del shell = plantilla ci-web + E2E con MSW (solo PR y qa/master) + validación de k8s + job 'verify' (lo exigen los rulesets).
-# Plantilla TekoApp Backoffice: CI para apps web (Vite). Copiada por scripts/sync-templates.mjs.
+# CI del shell: seguridad, verify y E2E con MSW.
 # Minutos de Actions (plan Free): PRs y ramas largas únicamente (sin duplicar push+PR), `verify` corre siempre (también en cambios solo-docs),
 # se cancela la corrida anterior de la misma ref y el cache de pnpm viene de setup-node.
+# Interruptores (variables de org o repo; ausente = encendido): ver README, "GitHub Actions".
 name: CI
 
 on:
@@ -23,17 +22,17 @@ permissions:
   actions: read
 
 jobs:
-  # Seguridad y calidad (ADR 0014): gitleaks, Trivy fs y jscpd siempre; CodeQL, dependency-review, subida SARIF y
-  # SonarCloud con toggles (públicos o variable del repo). Detalle en security.yml.
+  # Seguridad y calidad (ADR 0014): gitleaks, Trivy fs y jscpd siempre; CodeQL, dependency-review y subida SARIF en repos públicos.
   security:
+    if: vars.ACTIONS_ENABLED != 'false' && (github.event.repository.private != true || vars.ACTIONS_ON_PRIVATE == 'true') && vars.SECURITY_SCAN_ENABLED != 'false'
     uses: ./.github/workflows/security.yml
     permissions:
       contents: read
       security-events: write
       actions: read
       pull-requests: write
-    secrets: inherit
   verify:
+    if: vars.ACTIONS_ENABLED != 'false' && (github.event.repository.private != true || vars.ACTIONS_ON_PRIVATE == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -115,11 +114,6 @@ jobs:
       - name: Fallar si se excede el presupuesto
         if: steps.bundle.outcome == 'failure'
         run: exit 1
-      - name: Validar manifiestos de k8s
-        run: |
-          for overlay in develop qa production; do
-            kubectl kustomize "k8s/overlays/$overlay" > /dev/null
-          done
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -131,7 +125,7 @@ jobs:
   # E2E (Playwright + MSW): sólo en PRs y en push a qa/master (develop no gasta minutos: ya pasó en el PR).
   e2e:
     needs: verify
-    if: github.event_name == 'pull_request' || github.ref_name == 'qa' || github.ref_name == 'master'
+    if: vars.ACTIONS_ENABLED != 'false' && (github.event.repository.private != true || vars.ACTIONS_ON_PRIVATE == 'true') && vars.E2E_ENABLED != 'false' && (github.event_name == 'pull_request' || github.ref_name == 'qa' || github.ref_name == 'master')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

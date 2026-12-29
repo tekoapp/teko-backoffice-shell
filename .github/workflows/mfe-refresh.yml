@@ -2,7 +2,9 @@
 # Cuando un PR `mfe/<id>-<versión>` (modo mr) queda abierto y otro bump mergea al mismo destino, el primero choca en
 # package.json y pnpm-lock.yaml. Este workflow corre en cada push a una rama larga que toque esos archivos (o a mano)
 # y llama a `bump.mjs --refresh <rama>`, que reconstruye sobre el destino actual cada PR `mfe/*` en conflicto o atrasado.
-# Secret requerido: PACKAGES_TOKEN (scope repo), el mismo que mfe-bump.yml.
+# Secretos: GH_TOKEN (git y PRs) y PACKAGES_TOKEN (instalar @tekoapp).
+# APAGADO por defecto: se enciende con la variable MFE_NOTIFY_ENABLED=true.
+# Interruptores (variables de org o repo; ausente = encendido): ver README, "GitHub Actions".
 name: MFE refresh
 
 on:
@@ -28,25 +30,34 @@ permissions:
 
 jobs:
   refresh:
+    if: vars.ACTIONS_ENABLED != 'false' && (github.event.repository.private != true || vars.ACTIONS_ON_PRIVATE == 'true') && vars.MFE_NOTIFY_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      GH_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
+      GH_TOKEN: ${{ secrets.GH_TOKEN }}
+      HAS_GH_TOKEN: ${{ secrets.GH_TOKEN != '' }}
       TARGET_BRANCH: ${{ inputs.branch || github.ref_name }}
     steps:
+      - name: Aviso sin GH_TOKEN
+        if: env.HAS_GH_TOKEN != 'true'
+        run: echo "::warning title=Pendiente secreto GH_TOKEN::Se omite este workflow."
       # La rama por defecto trae los scripts; bump.mjs hace el checkout de cada rama de bump por su cuenta.
       - uses: actions/checkout@v7
+        if: env.HAS_GH_TOKEN == 'true'
         with:
           fetch-depth: 0
-          token: ${{ secrets.PACKAGES_TOKEN }}
+          token: ${{ secrets.GH_TOKEN }}
       - uses: pnpm/action-setup@v6
+        if: env.HAS_GH_TOKEN == 'true'
       - uses: actions/setup-node@v7
+        if: env.HAS_GH_TOKEN == 'true'
         with:
           node-version-file: .nvmrc
           cache: pnpm
           registry-url: https://npm.pkg.github.com
           scope: '@tekoapp'
       - name: Refrescar los PRs de bump en conflicto
+        if: env.HAS_GH_TOKEN == 'true'
         run: node scripts/mfe/bump.mjs --refresh "$TARGET_BRANCH"
         env:
           NODE_AUTH_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
