@@ -89,3 +89,17 @@ Totales: 153 pasaron, 0 fallaron, de 153 (19 archivos; líneas 97,25%). E2E con 
   construyó: no hay Docker en este entorno.
 
 Veredicto: APROBADO CON OBSERVACIONES. Siguen abiertas las observaciones de la primera corrida.
+
+## Tercera corrida: segunda revisión
+
+Rama / commit: develop / 3d4559a. Windows 11, Node 24.24.0, pnpm 12.29.0, sin Docker.
+
+typecheck, lint (0 errores, 0 advertencias), format check, build, presupuesto de tamaño (js 538,96/666 KB gzip), `check-forbidden` y `pnpm audit`
+(nivel alto): en verde.
+
+Totales: 153 pasaron, 0 fallaron, 0 omitidos, de 153 (19 archivos; líneas 97,26%). E2E con sesión simulada en 5300:
+18 de 18. Con los MFE empaquetados en local como dependencia temporal, en un clon aparte, sin commitear.
+
+Cambio verificado: se eliminan las 22 advertencias de lint y se ajusta la documentación.
+
+Veredicto: APROBADO.
