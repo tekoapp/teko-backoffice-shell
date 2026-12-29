@@ -14,12 +14,14 @@ RUN corepack enable && corepack prepare pnpm@${PNPM_VERSION} --activate
 WORKDIR /app
 COPY pnpm-lock.yaml pnpm-workspace.yaml* .npmrc* ./
 # El token de GitHub Packages entra como build secret (nunca ARG): `--secret id=npm_token,env=NPM_TOKEN`.
+# Llega a pnpm solo como variable de entorno de ese proceso: no se escribe en ningún archivo de la imagen ni de la caché.
 RUN --mount=type=secret,id=npm_token \
     --mount=type=cache,id=pnpm-store,target=/pnpm/store \
     if [ -f /run/secrets/npm_token ]; then \
-      echo "//npm.pkg.github.com/:_authToken=$(cat /run/secrets/npm_token)" >> /root/.npmrc; \
-    fi; \
-    pnpm fetch
+      env "npm_config_//npm.pkg.github.com/:_authToken=$(cat /run/secrets/npm_token)" pnpm fetch; \
+    else \
+      pnpm fetch; \
+    fi
 
 # --- build ---
 FROM deps AS build
@@ -30,9 +32,11 @@ COPY . .
 RUN --mount=type=secret,id=npm_token \
     --mount=type=cache,id=pnpm-store,target=/pnpm/store \
     if [ -f /run/secrets/npm_token ]; then \
-      echo "//npm.pkg.github.com/:_authToken=$(cat /run/secrets/npm_token)" >> /root/.npmrc; \
-    fi; \
-    pnpm install --frozen-lockfile --offline && pnpm build
+      env "npm_config_//npm.pkg.github.com/:_authToken=$(cat /run/secrets/npm_token)" pnpm install --frozen-lockfile --offline; \
+    else \
+      pnpm install --frozen-lockfile --offline; \
+    fi
+RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store pnpm build
 
 # --- runtime ---
 FROM nginxinc/nginx-unprivileged:${NGINX_VERSION} AS runtime
