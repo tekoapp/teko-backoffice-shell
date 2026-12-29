@@ -73,3 +73,19 @@ Ninguno abierto.
 ## Veredicto
 
 APROBADO CON OBSERVACIONES: todo en verde en la última corrida; pendiente lo listado arriba.
+
+## Segunda corrida: correcciones de revisión
+
+Rama / commit: develop / 89748fc. Mismo entorno que la corrida anterior.
+
+Cambio verificado: las librerías de konnectere pasan a `@konnectere/*` en npmjs y se ajusta la documentación.
+
+typecheck, format check, build y presupuesto de tamaño en verde (js 538,95/666 KB gzip). `pnpm audit --prod`: sin vulnerabilidades conocidas. Con los MFE empaquetados en local como dependencia temporal, sin commitear.
+
+Totales: 153 pasaron, 0 fallaron, de 153 (19 archivos; líneas 97,25%). E2E con sesión simulada en 5300: 18 de 18. Lint: 0 errores, 22 advertencias.
+
+- `src/config/dockerfile.test.ts` (2 casos, nuevos): fallaron antes del cambio en el `Dockerfile` y pasan después.
+- Los pasos `RUN` del `Dockerfile` se ejecutaron con `sh` y un `pnpm` simulado, con y sin secreto. La imagen no se
+  construyó: no hay Docker en este entorno.
+
+Veredicto: APROBADO CON OBSERVACIONES. Siguen abiertas las observaciones de la primera corrida.
