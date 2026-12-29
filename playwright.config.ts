@@ -7,6 +7,15 @@ const real = process.env.E2E_REAL === 'true';
 const port = real ? 5173 : 5300;
 const { remotePort } = e2ePorts({ port, remotePort: 5301 });
 
+// auth-bff real (repo hermano), compilado y con el .env que deja `pnpm e2e:stack`. El core-bff no hace falta para el smoke.
+const authBff = {
+  command: 'node --env-file=.env dist/main.js',
+  cwd: process.env.E2E_AUTH_BFF_DIR ?? '../teko-backoffice-auth-bff',
+  url: 'http://localhost:3201/api/auth/v1/health',
+  reuseExistingServer: !process.env.CI,
+  timeout: 180_000,
+};
+
 export default konnectereConfig({
   port,
   // Build con MSW embebido (VITE_MOCKS) servido con preview: más estable que el dev server en frío.
@@ -18,7 +27,7 @@ export default konnectereConfig({
   },
   // Remote de prueba de Module Federation (fixture e2e/remote-fixture) para `e2e/federation.spec.ts`.
   extraWebServers: real
-    ? []
+    ? [authBff]
     : [
         {
           command: `pnpm exec vite build --config e2e/remote-fixture/vite.config.ts && pnpm exec vite preview --config e2e/remote-fixture/vite.config.ts --port ${remotePort} --strictPort`,

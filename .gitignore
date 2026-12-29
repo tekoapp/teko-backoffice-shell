@@ -10,3 +10,4 @@ test-results
 .DS_Store
 dist-e2e
 dist-e2e-remote
+e2e/.state

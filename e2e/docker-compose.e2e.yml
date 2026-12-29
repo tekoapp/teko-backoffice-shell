@@ -1,0 +1,75 @@
+# Stack local del e2e real: guardian (IdP) y las bases de auth-bff. Se levanta con `pnpm e2e:stack`, que genera las
+# variables en e2e/.state/compose.env. `pnpm e2e:stack:down` lo baja y conserva los volúmenes.
+name: tkb-e2e
+
+services:
+  guardian-postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: guardian
+      POSTGRES_PASSWORD: ${GUARDIAN_POSTGRES_PASSWORD:?falta, correr pnpm e2e:stack}
+      POSTGRES_DB: guardian
+    volumes:
+      - guardian-postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U guardian']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  guardian:
+    image: ghcr.io/josepanz/guardian-standalone:1.12.1
+    depends_on:
+      guardian-postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: development
+      PORT: '3000'
+      GUARDIAN_DATABASE_URL: postgresql://guardian:${GUARDIAN_POSTGRES_PASSWORD}@guardian-postgres:5432/guardian?schema=public
+      # Mismo origen para el issuer y las pantallas: es lo que ven el navegador y auth-bff desde el host.
+      ISSUER_URL: http://localhost:8090
+      LOGIN_UI_URL: http://localhost:8090
+      ADMIN_CONSOLE_URL: http://localhost:8090
+      GUARDIAN_ROOT_V1: ${GUARDIAN_ROOT_V1:?falta, correr pnpm e2e:stack}
+      MIGRATE_ON_START: 'true'
+      SEED_ON_START: 'true'
+      GUARDIAN_SEED_ADMIN_EMAIL: ${GUARDIAN_SEED_ADMIN_EMAIL:?falta, correr pnpm e2e:stack}
+      GUARDIAN_SEED_ADMIN_PASSWORD: ${GUARDIAN_SEED_ADMIN_PASSWORD:?falta, correr pnpm e2e:stack}
+      # Límites altos solo para las pruebas.
+      THROTTLE_LIMIT: '100000'
+      FORM_THROTTLE_LIMIT: '10000'
+      LOG_LEVEL: warn
+    ports:
+      - '127.0.0.1:8090:3000'
+    mem_limit: 512m
+
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: backoffice
+      # La misma de .env.template de auth-bff (solo desarrollo).
+      POSTGRES_PASSWORD: dev-only-postgres-password
+      POSTGRES_DB: backoffice_auth
+    ports:
+      - '127.0.0.1:55433:5432'
+    volumes:
+      - auth-postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U backoffice -d backoffice_auth']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - '127.0.0.1:56380:6379'
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  guardian-postgres-data:
+  auth-postgres-data:
