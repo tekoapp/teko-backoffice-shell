@@ -27,4 +27,4 @@ para cualquier agente de código. Las reglas detalladas viven en `.agents/`.
 | `commands/` | Flujos reutilizables (branch, commit, check)                               |
 | `skills/`   | Procedimientos OpenSpec (propose, apply, archive)                          |
 
-Fuente canónica de reglas del ecosistema: `upstream-platform/docs/agents/RULES.md`.
+Fuente canónica de reglas del ecosistema: [`konnectere-platform/docs/agents/RULES.md`](https://github.com/konnectere/konnectere-platform/blob/develop/docs/agents/RULES.md).

@@ -49,7 +49,10 @@ core e2e 3100.
 
 ## Pendiente
 
-- Publicar los MFE `0.1.0` (manual, con tag `v0.1.0`) y generar el lockfile del shell.
+- Publicar los MFE `0.1.0` y generar el lockfile del shell. Orden: (1) en la organización, permitir solo paquetes
+  privados (un paquete público no puede volver a privado); (2) pushear las ramas de cada MFE (sin tag `v*` el release
+  no publica); (3) publicar `0.1.0` a mano desde `master` y pushear el tag `v0.1.0`; (4) verificar la visibilidad y dar
+  acceso de lectura al shell; (5) instalar en el shell y commitear el lockfile. Detalle en el README de cada MFE.
 - Poppins self-hosted (OFL): la marca todavía usa la fuente por defecto de la UI.
 - Auto-redirección a guardian desde `/auth/login` y errores del callback: trabajo de autenticación.
 - Infraestructura: auth-bff exige Postgres 18.
