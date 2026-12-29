@@ -22,6 +22,8 @@ import { fileURLToPath } from 'node:url';
 import { compareSemver, newestForChannel } from './drift.mjs';
 import { CHANNELS, CHANNEL_BY_BRANCH, aliasPackage, installedVersion } from './lib.mjs';
 
+const PACKAGE_JSON = 'package.json';
+
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const ENVS = ['develop', 'qa', 'production'];
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -210,7 +212,7 @@ function realDeps(root) {
       if (res.status !== 0) throw new Error(`pnpm ${args.join(' ')} terminó con ${res.status}`);
     },
     installed: (alias) => {
-      const path = join('node_modules', alias, 'package.json');
+      const path = join('node_modules', alias, PACKAGE_JSON);
       return existsSync(join(root, path)) ? JSON.parse(read(path)).version : undefined;
     },
   };
@@ -280,14 +282,14 @@ export function remove(deps, positional, flags) {
   }
   deps.write(REGISTRY, removeFromRegistry(deps.read(REGISTRY), n));
   deps.write(CSS, removeSource(deps.read(CSS), n.alias));
-  const pkg = JSON.parse(deps.read('package.json'));
+  const pkg = JSON.parse(deps.read(PACKAGE_JSON));
   if (pkg.dependencies?.[n.alias] || pkg.devDependencies?.[n.alias]) deps.pnpm(['remove', n.alias]);
   deps.log(`${n.alias} quitado del registro y de las dependencias.`);
 }
 
 /** Filas de `mfe:list`: una por MFE registrado. `tags` = dist-tags por paquete (vacío en modo offline). */
 export function listRows(deps, { offline = false } = {}) {
-  const pkgJson = JSON.parse(deps.read('package.json'));
+  const pkgJson = JSON.parse(deps.read(PACKAGE_JSON));
   const all = { ...pkgJson.devDependencies, ...pkgJson.dependencies };
   return registeredAliases(deps.read(REGISTRY)).map((alias) => {
     const spec = all[alias] ?? '';
@@ -302,6 +304,11 @@ export function listRows(deps, { offline = false } = {}) {
   });
 }
 
+function channelStatus({ behind, latestOfChannel }) {
+  if (behind === undefined) return 'sin dato';
+  return behind ? `ATRASADO (${latestOfChannel})` : 'al día';
+}
+
 export function list(deps, flags) {
   const rows = listRows(deps, { offline: Boolean(flags.offline) });
   if (rows.length === 0) return deps.log('no hay MFEs registrados.');
@@ -310,7 +317,7 @@ export function list(deps, flags) {
       r.alias.padEnd(28),
       String(r.installed ?? '?').padEnd(16),
       r.channel.padEnd(8),
-      r.behind === undefined ? 'sin dato' : r.behind ? `ATRASADO (${r.latestOfChannel})` : 'al día',
+      channelStatus(r),
     ].join(' '),
   );
   deps.log(`${'MFE'.padEnd(28)} ${'instalado'.padEnd(16)} ${'canal'.padEnd(8)} estado`);
@@ -320,7 +327,7 @@ export function list(deps, flags) {
 export function syncChannel(deps, positional) {
   const channel = positional[0];
   if (!CHANNELS.includes(channel)) throw new Error('uso: mfe:sync-channel <beta|next|latest>');
-  const pkgJson = JSON.parse(deps.read('package.json'));
+  const pkgJson = JSON.parse(deps.read(PACKAGE_JSON));
   const all = { ...pkgJson.devDependencies, ...pkgJson.dependencies };
   const entries = [];
   for (const alias of registeredAliases(deps.read(REGISTRY))) {

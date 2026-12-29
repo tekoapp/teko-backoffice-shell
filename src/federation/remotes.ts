@@ -32,6 +32,11 @@ export async function fetchRemoteRegistry(
   }
 }
 
+function failureMessage(result: PromiseSettledResult<unknown>): string {
+  if (result.status !== 'rejected') return 'el remote no exporta ./module';
+  return result.reason instanceof Error ? result.reason.message : String(result.reason);
+}
+
 /**
  * Carga los remotes habilitados en paralelo. Un remote caído (red, timeout, sin `./module`) produce un
  * `ModuleFailure` y NO rompe el arranque ni a los demás remotes.
@@ -53,13 +58,7 @@ export async function loadRemoteModules(
     if (result.status === 'fulfilled' && result.value) {
       candidates.push(result.value);
     } else {
-      const message =
-        result.status === 'rejected'
-          ? result.reason instanceof Error
-            ? result.reason.message
-            : String(result.reason)
-          : 'el remote no exporta ./module';
-      failures.push({ id: entry.id, reason: 'remote', message });
+      failures.push({ id: entry.id, reason: 'remote', message: failureMessage(result) });
     }
   });
   return { candidates, failures };

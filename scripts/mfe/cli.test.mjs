@@ -17,6 +17,10 @@ import {
   upsertRemote,
 } from './cli.mjs';
 
+const CRM_ALIAS = '@tekoapp/crm-web';
+const CRM_BETA = '1.1.0-beta.1';
+const SAVE_EXACT = '--save-exact';
+
 const REGISTRY = `import type { KonnectereModule } from '@konnectere/contracts';
 import { authModule } from '@/auth';
 // mfe:imports:start
@@ -76,7 +80,7 @@ describe('names', () => {
     expect(names('crm')).toEqual({
       id: 'crm',
       pkg: '@tekoapp/teko-backoffice-crm-web',
-      alias: '@tekoapp/crm-web',
+      alias: CRM_ALIAS,
       exportName: 'crmModule',
     });
     expect(names('admin-web').id).toBe('admin');
@@ -107,7 +111,7 @@ describe('canales', () => {
       channel: 'latest',
       fallback: true,
     });
-    expect(pickVersion({ latest: '1.0.0', beta: '1.1.0-beta.1' }, 'beta').fallback).toBe(false);
+    expect(pickVersion({ latest: '1.0.0', beta: CRM_BETA }, 'beta').fallback).toBe(false);
     expect(() => pickVersion({}, 'beta')).toThrow(/dist-tag/);
   });
   it('elige la más nueva por semver entre el canal y los más estables', () => {
@@ -127,9 +131,9 @@ describe('canales', () => {
       channel: 'latest',
       fallback: false,
     });
-    const ahead = { beta: '1.1.0-beta.1', next: '1.0.5-next.2', latest: '1.0.4' };
+    const ahead = { beta: CRM_BETA, next: '1.0.5-next.2', latest: '1.0.4' };
     expect(pickVersion(ahead, 'beta')).toEqual({
-      version: '1.1.0-beta.1',
+      version: CRM_BETA,
       channel: 'beta',
       fallback: false,
     });
@@ -154,7 +158,7 @@ describe('edición entre marcadores', () => {
   it('mantiene el orden de alta y la indentación', () => {
     const two = addToRegistry(addToRegistry(REGISTRY, names('admin')), crm);
     expect(two).toMatch(/adminModule,\n {2}crmModule,\n {2}\/\/ mfe:modules:end/);
-    expect(registeredAliases(two)).toEqual(['@tekoapp/admin-web', '@tekoapp/crm-web']);
+    expect(registeredAliases(two)).toEqual(['@tekoapp/admin-web', CRM_ALIAS]);
   });
   it('quita lo agregado y vuelve al original', () => {
     expect(removeFromRegistry(addToRegistry(REGISTRY, crm), crm)).toBe(REGISTRY);
@@ -202,7 +206,7 @@ describe('mfe:add', () => {
     add(deps, ['crm'], {});
     expect(deps.pnpm).toHaveBeenCalledWith([
       'add',
-      '--save-exact',
+      SAVE_EXACT,
       '@tekoapp/crm-web@npm:@tekoapp/teko-backoffice-crm-web@1.1.0-beta.2',
     ]);
     expect(deps.fs['src/modules/registry.ts']).toContain('crmModule');
@@ -241,6 +245,7 @@ describe('mfe:add', () => {
   it('modo remote valida url y ambiente', () => {
     const deps = fakeDeps();
     expect(() => add(deps, ['crm'], { mode: 'remote', env: 'qa' })).toThrow(/--url/);
+    // eslint-disable-next-line sonarjs/no-clear-text-protocols -- caso negativo: se exige rechazar ftp
     expect(() => add(deps, ['crm'], { mode: 'remote', url: 'ftp://x', env: 'qa' })).toThrow(/http/);
     expect(() => add(deps, ['crm'], { mode: 'remote', url: 'https://x' })).toThrow(/--env/);
   });
@@ -253,7 +258,7 @@ describe('mfe:remove', () => {
     remove(deps, ['crm'], {});
     expect(deps.fs['src/modules/registry.ts']).toBe(REGISTRY);
     expect(deps.fs['src/app.css']).toBe(CSS);
-    expect(deps.pnpm).toHaveBeenLastCalledWith(['remove', '@tekoapp/crm-web']);
+    expect(deps.pnpm).toHaveBeenLastCalledWith(['remove', CRM_ALIAS]);
   });
   it('quita un remote', () => {
     const deps = fakeDeps({
@@ -277,8 +282,7 @@ describe('mfe:list y mfe:sync-channel', () => {
     const deps = fakeDeps({ tags, branch: 'master' });
     add(deps, ['crm'], {});
     add(deps, ['admin'], {});
-    deps.installed = (alias) =>
-      ({ '@tekoapp/crm-web': '1.0.0', '@tekoapp/admin-web': '1.0.0' })[alias];
+    deps.installed = (alias) => ({ [CRM_ALIAS]: '1.0.0', '@tekoapp/admin-web': '1.0.0' })[alias];
     return deps;
   };
 
@@ -305,7 +309,7 @@ describe('mfe:list y mfe:sync-channel', () => {
     expect(deps.pnpm).toHaveBeenCalledTimes(1);
     expect(deps.pnpm.mock.calls[0][0]).toEqual([
       'add',
-      '--save-exact',
+      SAVE_EXACT,
       '@tekoapp/crm-web@npm:@tekoapp/teko-backoffice-crm-web@1.1.0-beta.2',
     ]);
     // admin no tiene beta y ya está en latest 1.0.0: no se reinstala.
@@ -340,7 +344,7 @@ describe('mfe:sync-channel por semver', () => {
       p === 'package.json'
         ? JSON.stringify({
             dependencies: {
-              '@tekoapp/crm-web': 'npm:@tekoapp/teko-backoffice-crm-web@1.2.0-next.3',
+              [CRM_ALIAS]: 'npm:@tekoapp/teko-backoffice-crm-web@1.2.0-next.3',
             },
           })
         : deps.fs[p];
@@ -360,7 +364,7 @@ describe('mfe:sync-channel por semver', () => {
       p === 'package.json'
         ? JSON.stringify({
             dependencies: {
-              '@tekoapp/crm-web': 'npm:@tekoapp/teko-backoffice-crm-web@1.0.3',
+              [CRM_ALIAS]: 'npm:@tekoapp/teko-backoffice-crm-web@1.0.3',
             },
           })
         : deps.fs[p];
@@ -368,7 +372,7 @@ describe('mfe:sync-channel por semver', () => {
     syncChannel(deps, ['next']);
     expect(deps.pnpm.mock.calls[0][0]).toEqual([
       'add',
-      '--save-exact',
+      SAVE_EXACT,
       '@tekoapp/crm-web@npm:@tekoapp/teko-backoffice-crm-web@1.0.4',
     ]);
   });

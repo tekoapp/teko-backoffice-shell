@@ -20,6 +20,11 @@ export default [
     rules: { 'no-console': 'off' },
   },
   {
+    // Las CLIs de mantenimiento invocan git y pnpm desde el PATH del desarrollador o del runner.
+    files: ['scripts/**/*.mjs'],
+    rules: { 'sonarjs/no-os-command-from-path': 'off' },
+  },
+  {
     // Única fuente de variables de entorno: src/config/env.ts.
     files: ['src/**/*.{ts,tsx}'],
     ignores: ['src/config/env.ts', 'src/**/*.test.{ts,tsx}', 'src/vite-env.d.ts'],

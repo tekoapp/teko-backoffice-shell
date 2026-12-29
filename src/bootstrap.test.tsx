@@ -126,7 +126,13 @@ describe('bootstrap', () => {
     const queryClient = new QueryClient();
     const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
     const result = await bootstrap(testEnv, {
-      registry: [make('crm', { init: (ctx) => void (captured = ctx) })],
+      registry: [
+        make('crm', {
+          init: (ctx) => {
+            captured = ctx;
+          },
+        }),
+      ],
       fetchImpl: fetchImpl as typeof fetch,
       queryClient,
     });
@@ -144,7 +150,13 @@ describe('bootstrap', () => {
     let captured: { http: { post: (p: string, b: unknown) => Promise<unknown> } } | undefined;
     const fetchImpl = vi.fn(async () => new Response(null, { status: 204 }));
     await bootstrap(testEnv, {
-      registry: [make('crm', { init: (ctx) => void (captured = ctx) })],
+      registry: [
+        make('crm', {
+          init: (ctx) => {
+            captured = ctx;
+          },
+        }),
+      ],
       fetchImpl: fetchImpl as typeof fetch,
     });
     await captured?.http.post('/contacts', { a: 1 });
@@ -167,7 +179,13 @@ describe('bootstrap', () => {
     const fetchImpl = vi.fn(async () => new Response(null, { status: 204 }));
     try {
       await bootstrap(testEnv, {
-        registry: [make('crm', { init: (ctx) => void (captured = ctx) })],
+        registry: [
+          make('crm', {
+            init: (ctx) => {
+              captured = ctx;
+            },
+          }),
+        ],
         fetchImpl: fetchImpl as typeof fetch,
       });
       await captured?.http.post('/contacts', { a: 1 });
@@ -190,7 +208,13 @@ describe('bootstrap', () => {
         }),
     );
     await bootstrap(testEnv, {
-      registry: [make('crm', { init: (ctx) => void (captured = ctx) })],
+      registry: [
+        make('crm', {
+          init: (ctx) => {
+            captured = ctx;
+          },
+        }),
+      ],
       fetchImpl: fetchImpl as typeof fetch,
     });
     await captured?.http.get('/x').catch(() => undefined);
