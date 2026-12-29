@@ -32,11 +32,11 @@ Proxy de Vite: `/api/auth` -> 3201; `/api/operacion`, `/api/finanzas` y `/api/ca
 ## Correr en local
 
 Requiere Node 24 (`.nvmrc`), pnpm 12.29.0 y un token con `read:packages`: los MFE (`@tekoapp/*`) se instalan desde
-GitHub Packages privado. Las librerías `@josepanz/konnectere-*` salen de npmjs. El token va por variable de entorno en el
+GitHub Packages privado. Las librerías `@konnectere/konnectere-*` salen de npmjs. El token va por variable de entorno en el
 comando, nunca en un archivo.
 
 ```bash
-npm_config_//npm.pkg.github.com/:_authToken="$(gh auth token)" pnpm install
+env "npm_config_//npm.pkg.github.com/:_authToken=$(gh auth token)" pnpm install
 pnpm dev                      # con auth-bff y core-bff levantados
 pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm build && pnpm check:size
 E2E_PORT=5300 pnpm e2e        # Playwright con sesión simulada (MSW)
@@ -91,3 +91,7 @@ Cada job se evalúa antes de tomar un runner. Variables de organización o de re
 | `GH_TOKEN`       | opcional: commit de release y PRs de `mfe-bump`, `mfe-refresh` y `mfe-promote`. Sin él se saltean con aviso |
 
 `ACTIONS_ON_PRIVATE` es la llave para cuando los repos pasen a privados.
+
+Con el plan Free de GitHub, las variables y los secretos de organización no llegan a repos privados. Al pasar este
+repo a privado, para volver a encender el CI hay que cargar en el propio repo `ACTIONS_ON_PRIVATE=true` y `PACKAGES_TOKEN` (también como secreto de Dependabot) y `GH_TOKEN` (o
+subir de plan). El apagado por defecto no depende de esa carga.

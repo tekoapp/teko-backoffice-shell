@@ -22,10 +22,10 @@ navegador -> shell (estático) -+-> /api/auth/v1        auth-bff (3201) -> guard
 
 ## Registros de paquetes
 
-| Paquetes                                         | Registro                 | Token                                           |
-| ------------------------------------------------ | ------------------------ | ----------------------------------------------- |
-| `@josepanz/konnectere-*` (alias `@konnectere/*`) | npmjs                    | ninguno                                         |
-| `@tekoapp/teko-backoffice-*-web`                 | GitHub Packages, privado | `PACKAGES_TOKEN` (CI) o `gh auth token` (local) |
+| Paquetes                                           | Registro                 | Token                                           |
+| -------------------------------------------------- | ------------------------ | ----------------------------------------------- |
+| `@konnectere/konnectere-*` (alias `@konnectere/*`) | npmjs                    | ninguno                                         |
+| `@tekoapp/teko-backoffice-*-web`                   | GitHub Packages, privado | `PACKAGES_TOKEN` (CI) o `gh auth token` (local) |
 
 El `.npmrc` solo mapea `@tekoapp`, y solo en el shell y los MFE. `minimumReleaseAge: 10080` con excepción para los
 paquetes propios.
@@ -53,3 +53,5 @@ core e2e 3100.
 - Poppins self-hosted (OFL): la marca todavía usa la fuente por defecto de la UI.
 - Auto-redirección a guardian desde `/auth/login` y errores del callback: trabajo de autenticación.
 - Infraestructura: auth-bff exige Postgres 18.
+- Infraestructura: en `allinone`, el `env.js` que genera el kit no incluye `GUARDIAN_CONSOLE_URL` y el enlace a guardian
+  no aparece. Agregar la clave en el kit o entregar un `env.js` propio. En la imagen nginx del shell sí se emite.
