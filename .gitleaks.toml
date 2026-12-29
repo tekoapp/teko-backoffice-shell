@@ -23,3 +23,11 @@ regexes = ['''SERVICE_API_KEYS''']
 [[allowlists]]
 description = "Credenciales de desarrollo con prefijo dev-only / DevOnly"
 regexes = ['''(?i)dev-?only[-\w]*''']
+
+# Vector público de RFC 6238 (no es un secreto) que quedó escrito en un commit ya publicado del test de TOTP; hoy el
+# test lo genera al correr. La excepción vale solo para ese archivo en ese commit.
+[[allowlists]]
+description = "Vector público de RFC 6238 en un commit histórico del test de TOTP"
+condition = "AND"
+commits = ["fe4cf8117a548bcb88bf08f6889c05eb578a4177"]
+paths = ['''^scripts/guardian/totp\.test\.mjs$''']
