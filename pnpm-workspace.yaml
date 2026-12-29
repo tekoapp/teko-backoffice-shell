@@ -4,7 +4,7 @@ allowBuilds:
 # Edad mínima de 7 días para dependencias; solo se exceptúan los paquetes propios.
 minimumReleaseAge: 10080
 minimumReleaseAgeExclude:
-  - '@josepanz/*'
+  - '@konnectere/*'
   - '@tekoapp/*'
 permissions:
   '@tanstack/react-table':

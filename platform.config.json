@@ -8,8 +8,8 @@
   "registry": "npm.pkg.github.com",
   "imageRegistry": "ghcr.io/tekoapp",
   "upstream": {
-    "scope": "@josepanz",
-    "owner": "josepanz",
+    "scope": "@konnectere",
+    "owner": "konnectere",
     "packagePrefix": "konnectere-",
     "aliasScope": "@konnectere",
     "version": "1.16.0"
