@@ -16,7 +16,7 @@
   },
   "module": "shell",
   "mode": "consume",
-  "modules": ["shell", "auth-bff", "core-bff", "operacion-web", "finanzas-web", "catalogos-web"],
+  "modules": ["shell", "auth-bff", "core-bff", "operations-web", "finance-web", "catalogs-web"],
   "choices": {
     "identity": {
       "providers": ["guardian"],

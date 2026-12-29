@@ -45,27 +45,23 @@ describe('loadRemoteModules', () => {
     const good = { id: 'crm' };
     const loader = vi.fn(async (e: RemoteEntry) => {
       if (e.id === 'admin') throw new Error('remoteEntry 404');
-      if (e.id === 'vacio') return undefined;
+      if (e.id === 'empty') return undefined;
       return good;
     });
     const result = await loadRemoteModules(
-      [entry('crm'), entry('admin'), entry('vacio'), entry('apagado', false)],
+      [entry('crm'), entry('admin'), entry('empty'), entry('disabled', false)],
       loader,
     );
     expect(result.candidates).toEqual([good]);
     expect(result.failures).toEqual([
       { id: 'admin', reason: 'remote', message: 'remoteEntry 404' },
-      { id: 'vacio', reason: 'remote', message: 'el remote no exporta ./module' },
+      { id: 'empty', reason: 'remote', message: 'el remote no exporta ./module' },
     ]);
-    expect(loader).not.toHaveBeenCalledWith(expect.objectContaining({ id: 'apagado' }));
+    expect(loader).not.toHaveBeenCalledWith(expect.objectContaining({ id: 'disabled' }));
   });
 
   it('un remote que no responde vence por timeout', async () => {
-    const result = await loadRemoteModules(
-      [entry('lento')],
-      () => new Promise(() => undefined),
-      20,
-    );
+    const result = await loadRemoteModules([entry('slow')], () => new Promise(() => undefined), 20);
     expect(result.candidates).toEqual([]);
     expect(result.failures[0]?.message).toMatch(/timeout/);
   });

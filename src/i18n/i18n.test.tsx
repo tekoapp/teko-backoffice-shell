@@ -11,7 +11,7 @@ import { shellMessages, shellText } from './messages';
 vi.mock('@/auth', async () => (await import('@/test/auth-mock')).authMock);
 
 // Catálogo del módulo de prueba (namespace = id del módulo, como hacen los MFE reales).
-defineMessages('tienda', {
+defineMessages('shop', {
   es: { 'nav.products': 'Productos', 'nav.orders': 'Pedidos', 'products.title': 'Productos' },
   en: { 'nav.products': 'Products', 'nav.orders': 'Orders', 'products.title': 'Products' },
 });
@@ -20,20 +20,20 @@ defineMessages('tienda', {
 function makeShop(locale: string): KonnectereModule {
   const text = (key: string) => shopText(locale, key);
   return defineModule({
-    id: 'tienda',
+    id: 'shop',
     displayName: 'Tienda',
     version: '1.0.0',
-    basePath: '/tienda',
+    basePath: '/shop',
     navigation: [
-      { id: 'products', label: text('nav.products'), path: '/tienda/products', order: 10 },
-      { id: 'orders', label: text('nav.orders'), path: '/tienda/orders', order: 20 },
+      { id: 'products', label: text('nav.products'), path: '/shop/products', order: 10 },
+      { id: 'orders', label: text('nav.orders'), path: '/shop/orders', order: 20 },
     ],
-    routes: { private: [{ path: '/tienda/products', element: <h1>Lista</h1> }] },
+    routes: { private: [{ path: '/shop/products', element: <h1>Lista</h1> }] },
   });
 }
 
 function shopText(locale: string, key: string): string {
-  const catalog = defineMessages('tienda', {}).messages;
+  const catalog = defineMessages('shop', {}).messages;
   return catalog[locale]?.[key] ?? catalog.es?.[key] ?? key;
 }
 
@@ -65,7 +65,7 @@ describe('re-traducción de la navegación', () => {
 
   it('indexNavLabels recupera la clave del catálogo desde el label resuelto', () => {
     const index = indexNavLabels([makeShop('en')], 'en');
-    expect(index.get('tienda\u0000products')).toEqual({ ns: 'tienda', key: 'nav.products' });
+    expect(index.get('shop\u0000products')).toEqual({ ns: 'shop', key: 'nav.products' });
     const unknown = defineModule({
       id: 'otro',
       displayName: 'Otro',
@@ -79,28 +79,28 @@ describe('re-traducción de la navegación', () => {
 
   it('lookupText aplica override > catálogo, con idioma base y respaldo', () => {
     const base = { locale: 'en', fallbackLocale: 'es', overrides: {} };
-    expect(lookupText(base, 'tienda', 'nav.orders')).toBe('Orders');
-    expect(lookupText({ ...base, locale: 'en-GB' }, 'tienda', 'nav.orders')).toBe('Orders');
-    expect(lookupText({ ...base, locale: 'pt' }, 'tienda', 'nav.orders')).toBe('Pedidos');
+    expect(lookupText(base, 'shop', 'nav.orders')).toBe('Orders');
+    expect(lookupText({ ...base, locale: 'en-GB' }, 'shop', 'nav.orders')).toBe('Orders');
+    expect(lookupText({ ...base, locale: 'pt' }, 'shop', 'nav.orders')).toBe('Pedidos');
     expect(
       lookupText(
-        { ...base, overrides: { en: { tienda: { 'nav.orders': 'Sales' } } } },
-        'tienda',
+        { ...base, overrides: { en: { shop: { 'nav.orders': 'Sales' } } } },
+        'shop',
         'nav.orders',
       ),
     ).toBe('Sales');
-    expect(lookupText(base, 'tienda', 'nope')).toBeUndefined();
+    expect(lookupText(base, 'shop', 'nope')).toBeUndefined();
   });
 
   it('moduleDisplayName: override shell.modules.<id>, catálogo del shell o el manifest', () => {
     const ctx = { locale: 'en', fallbackLocale: 'es', overrides: {} };
     expect(moduleDisplayName(ctx, 'crm', 'CRM')).toBe('CRM');
-    expect(moduleDisplayName(ctx, 'finanzas', 'Finanzas')).toBe('Finance');
-    expect(moduleDisplayName(ctx, 'tienda', 'Tienda')).toBe('Tienda');
+    expect(moduleDisplayName(ctx, 'finance', 'Finanzas')).toBe('Finance');
+    expect(moduleDisplayName(ctx, 'shop', 'Tienda')).toBe('Tienda');
     expect(
       moduleDisplayName(
-        { ...ctx, overrides: { en: { shell: { 'modules.tienda': 'Shop' } } } },
-        'tienda',
+        { ...ctx, overrides: { en: { shell: { 'modules.shop': 'Shop' } } } },
+        'shop',
         'Tienda',
       ),
     ).toBe('Shop');
@@ -134,8 +134,8 @@ describe('re-traducción de la navegación', () => {
       modules: [makeShop('es')],
       overrides: {
         es: {
-          tienda: { 'nav.products': 'Artículos' },
-          shell: { 'nav.home': 'Portada', 'modules.tienda': 'Mi tienda' },
+          shop: { 'nav.products': 'Artículos' },
+          shell: { 'nav.home': 'Portada', 'modules.shop': 'Mi tienda' },
         },
       },
     });
@@ -144,7 +144,7 @@ describe('re-traducción de la navegación', () => {
     expect(within(nav).getByText('Portada')).toBeInTheDocument();
     expect(within(nav).getByText('Pedidos')).toBeInTheDocument();
     expect(
-      within(await screen.findByTestId('module-card-tienda')).getByText('Mi tienda'),
+      within(await screen.findByTestId('module-card-shop')).getByText('Mi tienda'),
     ).toBeInTheDocument();
   });
 

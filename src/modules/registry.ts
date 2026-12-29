@@ -1,9 +1,9 @@
 import type { KonnectereModule } from '@konnectere/contracts';
 import { authModule } from '@/auth';
 // mfe:imports:start
-import { operacionModule } from '@tekoapp/operacion-web';
-import { finanzasModule } from '@tekoapp/finanzas-web';
-import { catalogosModule } from '@tekoapp/catalogos-web';
+import { operationsModule } from '@tekoapp/operations-web';
+import { financeModule } from '@tekoapp/finance-web';
+import { catalogsModule } from '@tekoapp/catalogs-web';
 // mfe:imports:end
 
 /**
@@ -14,8 +14,8 @@ import { catalogosModule } from '@tekoapp/catalogos-web';
 export const registeredModules: readonly KonnectereModule[] = [
   authModule,
   // mfe:modules:start
-  operacionModule,
-  finanzasModule,
-  catalogosModule,
+  operationsModule,
+  financeModule,
+  catalogsModule,
   // mfe:modules:end
 ];

@@ -3,7 +3,7 @@
 @source '../node_modules/@konnectere/ui/dist';
 @source '../node_modules/@konnectere/auth-web/dist';
 /* mfe:sources:start */
-@source '../node_modules/@tekoapp/operacion-web/dist';
-@source '../node_modules/@tekoapp/finanzas-web/dist';
-@source '../node_modules/@tekoapp/catalogos-web/dist';
+@source '../node_modules/@tekoapp/operations-web/dist';
+@source '../node_modules/@tekoapp/finance-web/dist';
+@source '../node_modules/@tekoapp/catalogs-web/dist';
 /* mfe:sources:end */

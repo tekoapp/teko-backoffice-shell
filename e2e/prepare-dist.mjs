@@ -29,8 +29,8 @@ const registries = {
     light: { primary: 'red; } body { display: none' },
   },
   'i18n-overrides.json': {
-    es: { finanzas: { 'nav.group': 'Reembolsos' }, shell: { 'nav.home': 'Portada' } },
-    en: { finanzas: { 'nav.group': 'Refunds' } },
+    es: { finance: { 'nav.group': 'Reembolsos' }, shell: { 'nav.home': 'Portada' } },
+    en: { finance: { 'nav.group': 'Refunds' } },
   },
 };
 for (const [file, body] of Object.entries(registries)) {

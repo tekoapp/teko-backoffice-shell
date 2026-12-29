@@ -35,22 +35,22 @@ describe('bootstrap', () => {
 
   it('pasa el idioma resuelto a los módulos y arma el índice de labels de navegación', async () => {
     quiet();
-    defineMessages('catalogado', {
-      es: { 'nav.inicio': 'Inicio X' },
-      en: { 'nav.inicio': 'Start X' },
+    defineMessages('cataloged', {
+      es: { 'nav.start': 'Inicio X' },
+      en: { 'nav.start': 'Start X' },
     });
     const init = vi.fn();
-    const module = make('catalogado', {
+    const module = make('cataloged', {
       init,
-      navigation: [{ id: 'inicio', label: 'Start X', path: '/catalogado' }],
+      navigation: [{ id: 'start', label: 'Start X', path: '/cataloged' }],
     });
     const result = await bootstrap(testEnv, { registry: [module], locale: 'en' });
     expect(init.mock.calls[0]?.[0].i18n).toEqual({ locale: 'en' });
-    expect(result.shell.navLabels.get('catalogado\u0000inicio')).toEqual({
-      ns: 'catalogado',
-      key: 'nav.inicio',
+    expect(result.shell.navLabels.get('cataloged\u0000start')).toEqual({
+      ns: 'cataloged',
+      key: 'nav.start',
     });
-    const fallback = await bootstrap(testEnv, { registry: [make('catalogado', { init })] });
+    const fallback = await bootstrap(testEnv, { registry: [make('cataloged', { init })] });
     expect(init.mock.calls[1]?.[0].i18n).toEqual({ locale: 'es' });
     expect(fallback.shell.navLabels.size).toBe(0);
   });
@@ -60,42 +60,42 @@ describe('bootstrap', () => {
     const result = await bootstrap(testEnv, {
       registry: [
         make('ok'),
-        make('falla', { init: () => Promise.reject(new Error('init roto')) }),
-        { id: 'MALO' } as unknown as KonnectereModule,
+        make('failing', { init: () => Promise.reject(new Error('init roto')) }),
+        { id: 'BAD' } as unknown as KonnectereModule,
       ],
     });
     expect(result.shell.modules.map((m) => m.id)).toEqual(['ok']);
     expect(result.shell.failures.map((f) => [f.id, f.reason])).toEqual(
       expect.arrayContaining([
-        ['MALO', 'invalid'],
-        ['falla', 'init'],
+        ['BAD', 'invalid'],
+        ['failing', 'init'],
       ]),
     );
   });
 
   it('con MF activado un remote caído se reporta y el resto arranca', async () => {
     quiet();
-    const remote = make('crm-remoto');
+    const remote = make('crm-remote');
     const fetchImpl = vi.fn(
       async () =>
         new Response(
           JSON.stringify([
-            { id: 'crm-remoto', url: 'https://cdn.example.com/a/remoteEntry.js', enabled: true },
-            { id: 'admin-remoto', url: 'https://cdn.example.com/b/remoteEntry.js', enabled: true },
+            { id: 'crm-remote', url: 'https://cdn.example.com/a/remoteEntry.js', enabled: true },
+            { id: 'admin-remote', url: 'https://cdn.example.com/b/remoteEntry.js', enabled: true },
           ]),
         ),
     );
     const remoteLoader = vi.fn(async (entry: { id: string }) => {
-      if (entry.id === 'admin-remoto') throw new Error('ECONNREFUSED');
+      if (entry.id === 'admin-remote') throw new Error('ECONNREFUSED');
       return remote;
     });
     const result = await bootstrap(
       { ...testEnv, MF_ENABLED: true },
       { registry: [make('local')], remoteLoader, fetchImpl: fetchImpl as typeof fetch },
     );
-    expect(result.shell.modules.map((m) => m.id)).toEqual(['local', 'crm-remoto']);
+    expect(result.shell.modules.map((m) => m.id)).toEqual(['local', 'crm-remote']);
     expect(result.shell.failures).toEqual([
-      { id: 'admin-remoto', reason: 'remote', message: 'ECONNREFUSED' },
+      { id: 'admin-remote', reason: 'remote', message: 'ECONNREFUSED' },
     ]);
   });
 

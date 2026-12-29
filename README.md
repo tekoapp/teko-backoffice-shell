@@ -7,27 +7,27 @@ Arquitectura y decisiones: [docs/decisiones-teko.md](docs/decisiones-teko.md) ·
 
 ## Piezas
 
-| Repo                            | Rol                                            |
-| ------------------------------- | ---------------------------------------------- |
-| `teko-backoffice-shell`         | este repo                                      |
-| `teko-backoffice-auth-bff`      | login OIDC con guardian y sesión               |
-| `teko-backoffice-core-bff`      | BFF compartido hacia el core (TekoApp-Backend) |
-| `teko-backoffice-operacion-web` | menú Operación                                 |
-| `teko-backoffice-finanzas-web`  | menú Finanzas                                  |
-| `teko-backoffice-catalogos-web` | menú Catálogos                                 |
+| Repo                             | Rol                                            |
+| -------------------------------- | ---------------------------------------------- |
+| `teko-backoffice-shell`          | este repo                                      |
+| `teko-backoffice-auth-bff`       | login OIDC con guardian y sesión               |
+| `teko-backoffice-core-bff`       | BFF compartido hacia el core (TekoApp-Backend) |
+| `teko-backoffice-operations-web` | menú Operación                                 |
+| `teko-backoffice-finance-web`    | menú Finanzas                                  |
+| `teko-backoffice-catalogs-web`   | menú Catálogos                                 |
 
 ## Puertos
 
-| Servicio                                   | Puerto             |
-| ------------------------------------------ | ------------------ |
-| shell (dev)                                | 5173               |
-| shell e2e (preview) / remote de prueba     | 5300 / 5301        |
-| auth-bff / core-bff                        | 3201 / 3205        |
-| MFE (dev) operacion / finanzas / catalogos | 5174 / 5175 / 5176 |
-| guardian                                   | 8090               |
-| Postgres 18 / Redis (compose de auth-bff)  | 55433 / 56380      |
+| Servicio                                  | Puerto             |
+| ----------------------------------------- | ------------------ |
+| shell (dev)                               | 5173               |
+| shell e2e (preview) / remote de prueba    | 5300 / 5301        |
+| auth-bff / core-bff                       | 3201 / 3205        |
+| MFE (dev) operations / finance / catalogs | 5174 / 5175 / 5176 |
+| guardian                                  | 8090               |
+| Postgres 18 / Redis (compose de auth-bff) | 55433 / 56380      |
 
-Proxy de Vite: `/api/auth` -> 3201; `/api/operacion`, `/api/finanzas` y `/api/catalogos` -> 3205 (`.env.example`).
+Proxy de Vite: `/api/auth` -> 3201; `/api/operations`, `/api/finance` y `/api/catalogs` -> 3205 (`.env.example`).
 
 ## Correr en local
 
@@ -51,13 +51,13 @@ Sin backends: `pnpm dev:mocks` (la sesión se siembra en `sessionStorage`, clave
 
 `public/config/env.js` en desarrollo; en el contenedor lo genera `docker/18-knx-config.envsh` desde variables de entorno.
 
-| Variable                                                                    | Uso                                                                    |
-| --------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `COOKIE_PREFIX`                                                             | `tkb`, igual que en los BFF                                            |
-| `BRAND_URL`                                                                 | marca (`/config/brand.json`)                                           |
-| `GUARDIAN_CONSOLE_URL`                                                      | enlace "Staff y roles (guardian)", solo `platform:admin`; solo http(s) |
-| `DEFAULT_LOCALE`, `SUPPORTED_LOCALES`, `I18N_OVERRIDES_URL`                 | idiomas y textos                                                       |
-| `AUTH_UPSTREAM`, `CORE_UPSTREAM`, `OPERACION_/FINANZAS_/CATALOGOS_UPSTREAM` | proxy de nginx                                                         |
+| Variable                                                                   | Uso                                                                    |
+| -------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `COOKIE_PREFIX`                                                            | `tkb`, igual que en los BFF                                            |
+| `BRAND_URL`                                                                | marca (`/config/brand.json`)                                           |
+| `GUARDIAN_CONSOLE_URL`                                                     | enlace "Staff y roles (guardian)", solo `platform:admin`; solo http(s) |
+| `DEFAULT_LOCALE`, `SUPPORTED_LOCALES`, `I18N_OVERRIDES_URL`                | idiomas y textos                                                       |
+| `AUTH_UPSTREAM`, `CORE_UPSTREAM`, `OPERATIONS_/FINANCE_/CATALOGS_UPSTREAM` | proxy de nginx                                                         |
 
 ## Marca
 

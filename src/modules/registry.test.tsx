@@ -25,7 +25,7 @@ describe('composición con los módulos del backoffice', () => {
     const { modules, failures } = validateModules(registeredModules);
 
     expect(failures).toEqual([]);
-    expect(modules.map((m) => m.id)).toEqual(['auth', 'operacion', 'finanzas', 'catalogos']);
+    expect(modules.map((m) => m.id)).toEqual(['auth', 'operations', 'finance', 'catalogs']);
   });
 
   it('ordena el menú como Operación, Finanzas y Catálogos', () => {
@@ -37,21 +37,21 @@ describe('composición con los módulos del backoffice', () => {
   });
 
   it('platform:admin ve los tres grupos', () => {
-    expect(paths(['platform:admin'])).toEqual(['/operacion', '/finanzas', '/catalogos']);
+    expect(paths(['platform:admin'])).toEqual(['/operations', '/finance', '/catalogs']);
   });
 
   it('cada permiso habilita solo su grupo', () => {
-    expect(paths(['teko:dashboard.read'])).toEqual(['/operacion']);
-    expect(paths(['teko:payments-refund.manage'])).toEqual(['/finanzas']);
-    expect(paths(['teko:categories.read'])).toEqual(['/catalogos']);
+    expect(paths(['teko:dashboard.read'])).toEqual(['/operations']);
+    expect(paths(['teko:payments-refund.manage'])).toEqual(['/finance']);
+    expect(paths(['teko:categories.read'])).toEqual(['/catalogs']);
   });
 
   it('las rutas de cada grupo exigen su permiso', () => {
     const index = permissionIndex(buildNavigation(registeredModules));
 
-    expect(requiredPermissionFor('/operacion', index)).toBe('teko:dashboard.read');
-    expect(requiredPermissionFor('/finanzas', index)).toBe('teko:payments-refund.manage');
-    expect(requiredPermissionFor('/catalogos', index)).toBe('teko:categories.read');
+    expect(requiredPermissionFor('/operations', index)).toBe('teko:dashboard.read');
+    expect(requiredPermissionFor('/finance', index)).toBe('teko:payments-refund.manage');
+    expect(requiredPermissionFor('/catalogs', index)).toBe('teko:categories.read');
   });
 
   it('el shell renderiza el menú real según los permisos', async () => {

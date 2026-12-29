@@ -11,7 +11,7 @@ navegador -> shell (estático) -+-> /api/auth/v1        auth-bff (3201) -> guard
 ```
 
 - **core**: TekoApp-Backend. Vuelve a autorizar cada llamada; el BFF no es la única barrera.
-- **MFE por grupo**: `operacion`, `finanzas`, `catalogos` (menú Operación, Finanzas, Catálogos). Después: revisión,
+- **MFE por grupo**: `operations`, `finance`, `catalogs` (menú Operación, Finanzas, Catálogos). Después: revisión,
   usuarios, cumplimiento y sistema.
 - **auth-bff**: solo guardian; sesión en Redis, cookie `tkb_*` (`__Host-` en producción, mismo origen); una réplica.
 - **core-bff compartido**: `common/` (transversal, extraíble) + `api/<dominio>` + `modules/<dominio>`; cada dominio en su

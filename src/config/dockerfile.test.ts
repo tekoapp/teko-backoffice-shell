@@ -9,18 +9,18 @@ const runs = () =>
     .split('\n')
     .filter((line) => line.startsWith('RUN '));
 
-const conToken = () => runs().filter((run) => run.includes('id=npm_token'));
+const withToken = () => runs().filter((run) => run.includes('id=npm_token'));
 
 describe('token del registro en la imagen', () => {
   it('no queda escrito en ningún archivo de las capas', () => {
-    const escrituras = runs().filter((run) => /_authToken=[^;]*>|\.npmrc(?!\*)/.test(run));
+    const writes = runs().filter((run) => /_authToken=[^;]*>|\.npmrc(?!\*)/.test(run));
 
-    expect(escrituras).toEqual([]);
+    expect(writes).toEqual([]);
   });
 
   it('llega a pnpm solo como variable de entorno del proceso', () => {
-    expect(conToken().length).toBeGreaterThan(0);
-    for (const run of conToken()) {
+    expect(withToken().length).toBeGreaterThan(0);
+    for (const run of withToken()) {
       expect(run).toContain(
         'env "npm_config_//npm.pkg.github.com/:_authToken=$(cat /run/secrets/npm_token)" pnpm',
       );

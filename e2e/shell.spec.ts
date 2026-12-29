@@ -49,7 +49,7 @@ test.describe('staff de solo lectura', () => {
     await expect(shell.nav().getByText('Catálogos')).toHaveCount(0);
     await expect(shell.nav().getByText('Staff y roles (guardian)')).toHaveCount(0);
 
-    for (const path of ['/finanzas', '/catalogos']) {
+    for (const path of ['/finance', '/catalogs']) {
       await page.goto(path);
       await expect(page.getByText('No tenés permisos para ver esta sección')).toBeVisible();
     }
