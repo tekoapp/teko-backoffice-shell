@@ -103,3 +103,15 @@ Totales: 153 pasaron, 0 fallaron, 0 omitidos, de 153 (19 archivos; líneas 97,26
 Cambio verificado: se eliminan las 22 advertencias de lint y se ajusta la documentación.
 
 Veredicto: APROBADO.
+
+## Cuarta corrida: nombres en inglés
+
+Rama / commit: develop / 02f1c51. Windows 11, Node 24.24.0, pnpm 12.29.0, sin Docker.
+
+Cambio verificado: módulos, rutas, paquetes e identificadores pasan a inglés.
+
+typecheck, lint (0 errores, 0 advertencias), format check, build, presupuesto de tamaño y verify:forbidden en verde. Con los MFE empaquetados en local como dependencia temporal, sin commitear.
+
+Totales: 153 pasaron, 0 fallaron, de 153 (19 archivos). E2E con sesión simulada: 18 de 18.
+
+Veredicto: APROBADO.
