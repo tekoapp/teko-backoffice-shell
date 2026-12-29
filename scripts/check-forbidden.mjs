@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Verifica que ningún archivo versionado contenga términos prohibidos (ver docs/agents/RULES.md).
+// Verifica que ningún archivo versionado contenga términos prohibidos (ver AGENTS.md).
 // Los términos están en base64 para que este archivo no los contenga en claro.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
