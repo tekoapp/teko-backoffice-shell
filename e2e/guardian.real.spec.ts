@@ -11,8 +11,8 @@ test('@real staff: login con TOTP, Panel y logout en guardian', async ({ page, s
 
   await expect(page.getByRole('heading', { name: 'Panel' })).toBeVisible();
 
-  // El menú muestra el correo: es el nombre que la sesión tiene para este proveedor.
-  await shell.logout(account.email);
+  // El menú muestra el nombre que guardian entrega en userinfo.
+  await shell.logout(account.name);
   await expect(page).toHaveURL(/\/auth\/logged-out$/);
   await expect(page.getByRole('heading', { name: 'Sesión cerrada' })).toBeVisible();
 

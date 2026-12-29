@@ -40,3 +40,7 @@ actualizar el cliente; la sonda de salud de auth-bff apuntaba a una ruta inexist
 ## Veredicto
 
 APROBADO CON OBSERVACIONES: en verde; falta el e2e cruzado con el core.
+
+## Segunda corrida: nombre del staff
+
+Con auth-bff tomando el nombre desde `userinfo`, el menú muestra el nombre: humo `@real` 2 de 2. APROBADO.
