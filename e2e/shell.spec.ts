@@ -29,11 +29,14 @@ test.describe('staff con platform:admin', () => {
     for (const [group, heading] of [
       ['Operación', 'Panel'],
       ['Finanzas', 'Solicitudes de reembolso'],
-      ['Catálogos', 'Categorías'],
     ] as const) {
       await shell.nav().getByRole('link', { name: group }).click();
       await expect(page.getByRole('heading', { name: heading })).toBeVisible();
     }
+    // Un grupo con pantallas hijas es un desplegable: se abre y se entra por la subsección.
+    await shell.nav().getByRole('button', { name: 'Catálogos' }).click();
+    await shell.nav().getByRole('link', { name: 'Categorías' }).click();
+    await expect(page.getByRole('heading', { name: 'Categorías' })).toBeVisible();
     await expect(
       shell.nav().getByRole('link', { name: 'Staff y roles (guardian)' }),
     ).toHaveAttribute('target', '_blank');
