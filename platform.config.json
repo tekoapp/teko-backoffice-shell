@@ -1,0 +1,89 @@
+{
+  "name": "teko-backoffice",
+  "displayName": "TekoApp Backoffice",
+  "scope": "@tekoapp",
+  "owner": "tekoapp",
+  "packagePrefix": "teko-backoffice-",
+  "aliasScope": "@tekoapp",
+  "registry": "npm.pkg.github.com",
+  "imageRegistry": "ghcr.io/tekoapp",
+  "upstream": {
+    "scope": "@josepanz",
+    "owner": "josepanz",
+    "packagePrefix": "konnectere-",
+    "aliasScope": "@konnectere",
+    "version": "1.16.0"
+  },
+  "module": "shell",
+  "mode": "consume",
+  "modules": [
+    "shell",
+    "auth-bff",
+    "core-bff",
+    "operacion-web",
+    "finanzas-web",
+    "catalogos-web"
+  ],
+  "choices": {
+    "identity": {
+      "providers": [
+        "guardian"
+      ],
+      "permissionsSource": "token",
+      "permissionsFormat": "scope",
+      "local": {
+        "hash": "argon2id",
+        "argon2MemoryKiB": 19456,
+        "argon2TimeCost": 2,
+        "passwordMinLength": 12,
+        "maxFailedAttempts": 5,
+        "lockoutMinutes": 15
+      },
+      "oidc": {
+        "guardian": {
+          "issuer": "http://localhost:8090",
+          "clientId": "teko-backoffice"
+        }
+      },
+      "permissionsModule": "teko"
+    },
+    "bffs": {
+      "core-bff": {
+        "mode": "proxy",
+        "m2m": {
+          "mode": "session-token",
+          "actorAssertion": {
+            "alg": "EdDSA"
+          }
+        },
+        "upstream": "http://localhost:3100"
+      }
+    },
+    "audit": {
+      "own": true,
+      "guardian": false,
+      "relay": true
+    },
+    "notifications": {
+      "content": false,
+      "channels": []
+    },
+    "deploy": [
+      "allinone"
+    ],
+    "observability": {
+      "otel": false
+    },
+    "brand": {
+      "tokens": null,
+      "languages": [
+        "es",
+        "en"
+      ],
+      "defaultLanguage": "es"
+    },
+    "cookie": {
+      "prefix": "tkb"
+    }
+  }
+}

@@ -1,0 +1,38 @@
+# teko-backoffice:keep (personalizado del shell: web + remotes.json por ambiente)
+# Overlay qa. El pipeline fija la imagen con `kustomize edit set image`.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: teko-backoffice-qa
+resources:
+  - ../../base
+  - ../../ingress
+components:
+  - ../../components/web
+  - ../../components/runtime-config
+patches:
+  - target: { kind: Deployment, name: teko-backoffice-shell }
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 2
+  - target: { kind: HorizontalPodAutoscaler, name: teko-backoffice-shell }
+    patch: |-
+      - op: replace
+        path: /spec/maxReplicas
+        value: 4
+  - target: { kind: Ingress }
+    patch: |-
+      - op: replace
+        path: /spec/rules/0/host
+        value: qa.teko-backoffice.example.com
+      - op: replace
+        path: /spec/tls/0/hosts/0
+        value: qa.teko-backoffice.example.com
+configMapGenerator:
+  - name: teko-backoffice-shell-env
+    literals:
+      - ENVIRONMENT=qa
+  # Registro de remotes (Module Federation) de este ambiente: remotes.json de esta carpeta.
+  - name: teko-backoffice-shell-remotes
+    files:
+      - remotes.json

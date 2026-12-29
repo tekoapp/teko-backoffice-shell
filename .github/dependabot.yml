@@ -1,0 +1,64 @@
+# Plantilla TekoApp Backoffice (apps web/bff): Dependabot semanal hacia develop.
+# - Los paquetes propios (@tekoapp/*, alias @tekoapp/*) NO se actualizan por acá: se publican con releases
+#   del ecosistema y los MFEs llegan al shell por el mecanismo de palabras clave (ADR 0011).
+# - Para resolver el árbol hace falta acceso al registro de GitHub Packages: crear el secret de Dependabot
+#   PACKAGES_TOKEN (Settings > Secrets and variables > Dependabot) con scope read:packages.
+version: 2
+
+registries:
+  github-packages:
+    type: npm-registry
+    url: https://npm.pkg.github.com
+    token: ${{secrets.PACKAGES_TOKEN}}
+    replaces-base: false
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    target-branch: develop
+    registries: [github-packages]
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 3
+    labels: [dependencies]
+    commit-message:
+      prefix: 'chore(deps)'
+    groups:
+      npm-minor-patch:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: '@tekoapp/*'
+      - dependency-name: '@tekoapp/*'
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 2
+    labels: [dependencies]
+    commit-message:
+      prefix: 'ci(deps)'
+    # Los majors de actions van en un solo PR por repo (sin auto-merge: lo revisa una persona);
+    # minor/patch van aparte y sí se auto-mergean. Dependabot asigna cada dependencia al primer grupo que calza.
+    groups:
+      actions-major:
+        update-types: [major]
+      actions-minor-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: docker
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 2
+    labels: [dependencies]
+    commit-message:
+      prefix: 'chore(deps)'
+    groups:
+      docker-minor-patch:
+        update-types: [minor, patch]

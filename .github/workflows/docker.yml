@@ -1,0 +1,143 @@
+# Plantilla TekoApp Backoffice: build y push de imagen a ghcr.io/tekoapp/<repo> (invocada desde release.yml).
+name: Docker
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Rama a construir
+        type: string
+        required: true
+      version:
+        description: Versión semver (sin v)
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Rama a construir
+        type: choice
+        options: [develop, qa, master]
+        default: develop
+      version:
+        description: Versión semver (sin v)
+        type: string
+        required: true
+
+# Una imagen por rama a la vez; no se cancela una publicación en curso.
+concurrency:
+  group: docker-${{ inputs.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+  id-token: write
+  attestations: write
+  security-events: write
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # Fecha UTC del día: invalida a diario la capa `apk upgrade` de los Dockerfile (ADR 0014); las demás capas siguen en caché.
+      - id: epoch
+        run: echo "value=$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
+      - id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ github.repository }}
+          flavor: latest=false
+          tags: |
+            type=raw,value=${{ inputs.version }}
+            type=raw,value=latest,enable=${{ inputs.ref == 'master' }}
+            type=raw,value=next,enable=${{ inputs.ref == 'qa' }}
+            type=raw,value=beta,enable=${{ inputs.ref == 'develop' }}
+            type=sha,format=short
+      # Escaneo previo al push (Trivy image, ADR 0014): construye local (sin SBOM/provenance, que no se pueden cargar),
+      # falla ante HIGH/CRITICAL con fix disponible y sólo entonces se publica. La caché deja el build final casi gratis.
+      - name: Construir imagen para escanear
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          tags: scan-runtime:ci
+          platforms: linux/amd64
+          cache-from: type=gha,scope=runtime
+          cache-to: type=gha,scope=runtime,mode=max
+          build-args: |
+            OS_PATCH_EPOCH=${{ steps.epoch.outputs.value }}
+          secrets: |
+            npm_token=${{ secrets.PACKAGES_TOKEN || secrets.GITHUB_TOKEN }}
+      - name: Trivy image imagen (SARIF)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          version: v0.77.0
+          image-ref: scan-runtime:ci
+          scanners: vuln,secret
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          format: sarif
+          limit-severities-for-sarif: true
+          output: trivy-runtime.sarif
+          exit-code: '0'
+      - name: Subir SARIF de Trivy (imagen)
+        if: github.event.repository.private == false || vars.SECURITY_SARIF_UPLOAD == 'true'
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: trivy-runtime.sarif
+          category: trivy-image-runtime
+      - name: Trivy image imagen (gate)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          version: v0.77.0
+          image-ref: scan-runtime:ci
+          scanners: vuln,secret
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          format: table
+          output: trivy-runtime.txt
+          exit-code: '1'
+      - name: Resumen de Trivy (imagen)
+        if: always()
+        run: |
+          {
+            echo '### Trivy image imagen (HIGH, CRITICAL con fix)'
+            echo '```'
+            cat trivy-runtime.txt 2>/dev/null || echo 'sin salida'
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+      - id: build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          platforms: linux/amd64
+          cache-from: type=gha,scope=runtime
+          cache-to: type=gha,scope=runtime,mode=max
+          sbom: true
+          provenance: mode=max
+          build-args: |
+            OS_PATCH_EPOCH=${{ steps.epoch.outputs.value }}
+          secrets: |
+            npm_token=${{ secrets.PACKAGES_TOKEN || secrets.GITHUB_TOKEN }}
+      # No disponible en repos privados de cuentas de usuario: no debe romper la publicación de la imagen.
+      - uses: actions/attest-build-provenance@v4
+        continue-on-error: true
+        with:
+          subject-name: ghcr.io/${{ github.repository }}
+          subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: true
