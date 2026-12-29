@@ -1,21 +1,27 @@
-MIT License
+Copyright (c) 2026 José Panza. Todos los derechos reservados.
 
-Copyright (c) 2026 José Panza
+Este software, su código fuente, documentación, diseños, marcas, logotipos y
+demás materiales asociados (en conjunto, el "Software") son propiedad exclusiva
+de José Panza.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Queda prohibido, sin autorización previa y por escrito del titular:
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+  1. Copiar, reproducir, modificar, adaptar o crear obras derivadas del Software,
+     total o parcialmente.
+  2. Distribuir, publicar, sublicenciar, vender, alquilar o transferir el
+     Software o copias de él a terceros.
+  3. Usar el Software con fines comerciales o para prestar servicios a terceros.
+  4. Aplicar ingeniería inversa, descompilar o desensamblar el Software, salvo
+     en la medida en que la ley aplicable lo permita expresamente.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+La visibilidad pública del repositorio, si la hubiera, no otorga licencia ni
+derecho alguno de uso. Las contribuciones aceptadas en el repositorio se
+incorporan al Software bajo la titularidad indicada, salvo acuerdo escrito en
+contrario.
+
+EL SOFTWARE SE ENTREGA "TAL CUAL", SIN GARANTÍA DE NINGÚN TIPO, EXPRESA O
+IMPLÍCITA. EN NINGÚN CASO EL TITULAR SERÁ RESPONSABLE POR DAÑOS O PERJUICIOS
+DERIVADOS DEL USO O DE LA IMPOSIBILIDAD DE USO DEL SOFTWARE.
+
+Para solicitar autorizaciones, contactar al titular a través de
+https://github.com/josepanz.

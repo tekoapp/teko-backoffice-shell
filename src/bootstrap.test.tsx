@@ -31,7 +31,6 @@ describe('bootstrap', () => {
     expect(ctx.events).toBe(result.shell.events);
     expect(ctx.env).toMatchObject({ APP_NAME: 'TekoApp Backoffice Test' });
     expect(ctx.session.current()).toBeNull();
-    expect(result.shell.contentHttp.baseUrl).toBe('/api/content/v1');
   });
 
   it('pasa el idioma resuelto a los módulos y arma el índice de labels de navegación', async () => {

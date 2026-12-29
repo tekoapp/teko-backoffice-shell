@@ -1,5 +1,5 @@
 import { createContext, useContext, type ReactNode } from 'react';
-import type { EventBus, HttpClient, KonnectereModule } from '@konnectere/contracts';
+import type { EventBus, KonnectereModule } from '@konnectere/contracts';
 import type { AppEnv } from '@/config/env';
 import type { NavLabelIndex } from '@/i18n/nav-labels';
 import type { ModuleFailure } from '@/modules/types';
@@ -9,8 +9,6 @@ export interface ShellContextValue {
   modules: readonly KonnectereModule[];
   failures: readonly ModuleFailure[];
   events: EventBus;
-  /** Cliente HTTP del BFF de contenido (notificaciones). */
-  contentHttp: HttpClient;
   /** De qué clave de catálogo sale cada label de navegación (para re-traducirla al cambiar de idioma). */
   navLabels: NavLabelIndex;
 }

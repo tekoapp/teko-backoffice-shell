@@ -149,9 +149,9 @@ describe('applyBrandSafely', () => {
   });
 });
 
-describe('ejemplos de la guía (k8s/examples/branding)', () => {
+describe('ejemplos de la guía (docs/examples/branding)', () => {
   const read = (file: string): unknown =>
-    JSON.parse(readFileSync(resolve(process.cwd(), 'k8s/examples/branding', file), 'utf8'));
+    JSON.parse(readFileSync(resolve(process.cwd(), 'docs/examples/branding', file), 'utf8'));
 
   it('brand.json pasa la validación estricta', () => {
     expect(brandFromConfig(read('brand.json')).id).toBe('acme');

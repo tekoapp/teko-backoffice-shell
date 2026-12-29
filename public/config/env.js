@@ -2,8 +2,10 @@
 // desde variables de entorno (docker/18-knx-config.envsh). Ver src/config/env.ts.
 window.__KNX_ENV__ = {
   APP_NAME: 'TekoApp Backoffice',
+  BRAND_URL: '/config/brand.json',
+  // Consola de guardian (enlace "Staff y roles (guardian)", solo platform:admin).
+  GUARDIAN_CONSOLE_URL: 'http://localhost:8090',
   DEFAULT_BRAND: 'default',
-  // BRAND: { id: 'acme', name: 'Acme', title: 'Acme Portal' },   // marca inline (o BRAND_URL: '/config/brand.json')
   // DEFAULT_LOCALE: 'es',
   // SUPPORTED_LOCALES: 'es,en',
   // I18N_OVERRIDES_URL: '/config/i18n-overrides.json',

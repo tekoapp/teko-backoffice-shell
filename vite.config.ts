@@ -37,11 +37,11 @@ export default defineConfig(({ mode }) => {
     changeOrigin: false,
   });
   const proxy = {
-    '/api/auth': target('DEV_PROXY_AUTH', 3001),
-    '/api/admin': target('DEV_PROXY_ADMIN', 3002),
-    '/api/crm': target('DEV_PROXY_CRM', 3003),
-    '/api/content': target('DEV_PROXY_CONTENT', 3004),
-    '/api/core': target('DEV_PROXY_CORE', 3005),
+    '/api/auth': target('DEV_PROXY_AUTH', 3201),
+    // core-bff compartido; una variable por dominio para poder partirlo sin tocar los MFEs.
+    '/api/operacion': target('DEV_PROXY_OPERACION', 3205),
+    '/api/finanzas': target('DEV_PROXY_FINANZAS', 3205),
+    '/api/catalogos': target('DEV_PROXY_CATALOGOS', 3205),
   };
   return {
     base: env.BASE_PATH ?? '/',
@@ -75,7 +75,7 @@ export default defineConfig(({ mode }) => {
       __APP_VERSION__: JSON.stringify(pkg.version),
       __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
     },
-    server: { port: 5173, proxy },
+    server: { port: 5173, strictPort: true, proxy },
     preview: { proxy },
     build: { target: 'es2023', sourcemap: true },
     test: {

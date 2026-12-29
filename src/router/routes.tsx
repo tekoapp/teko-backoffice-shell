@@ -10,7 +10,6 @@ import {
 } from '@/modules/compose';
 import type { ModuleFailure } from '@/modules/types';
 import type { KonnectereModule } from '@konnectere/contracts';
-import { NotificationPreferencesPage } from '@/features/notifications/content-inbox';
 import { AboutPage } from '@/pages/AboutPage';
 import { ForbiddenPage } from '@/pages/ForbiddenPage';
 import { HomePage } from '@/pages/HomePage';
@@ -118,7 +117,6 @@ export function buildRoutes(
             { index: true, element: <HomePage /> },
             { path: 'about', element: <AboutPage /> },
             { path: 'forbidden', element: <ForbiddenPage /> },
-            { path: 'notifications/preferences', element: <NotificationPreferencesPage /> },
             ...privateRoutes,
             ...unavailable,
             { path: '*', element: <NotFoundPage /> },

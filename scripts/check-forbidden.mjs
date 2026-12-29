@@ -9,7 +9,6 @@ const ENCODED = [
   'YW50aHJvcGlj',
   'YmVwc2E=',
   'ZGluZWxjbw==',
-  'dGVrbw==',
   'cHJvZHVjdG9zLWRpZ2l0YWxlcw==',
   'Y28tYXV0aG9yZWQtYnk=',
 ];

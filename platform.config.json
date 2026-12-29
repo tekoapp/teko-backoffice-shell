@@ -16,19 +16,10 @@
   },
   "module": "shell",
   "mode": "consume",
-  "modules": [
-    "shell",
-    "auth-bff",
-    "core-bff",
-    "operacion-web",
-    "finanzas-web",
-    "catalogos-web"
-  ],
+  "modules": ["shell", "auth-bff", "core-bff", "operacion-web", "finanzas-web", "catalogos-web"],
   "choices": {
     "identity": {
-      "providers": [
-        "guardian"
-      ],
+      "providers": ["guardian"],
       "permissionsSource": "token",
       "permissionsFormat": "scope",
       "local": {
@@ -68,18 +59,13 @@
       "content": false,
       "channels": []
     },
-    "deploy": [
-      "allinone"
-    ],
+    "deploy": ["allinone"],
     "observability": {
       "otel": false
     },
     "brand": {
       "tokens": null,
-      "languages": [
-        "es",
-        "en"
-      ],
+      "languages": ["es", "en"],
       "defaultLanguage": "es"
     },
     "cookie": {

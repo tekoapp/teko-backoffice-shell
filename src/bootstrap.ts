@@ -1,9 +1,5 @@
 import type { QueryClient } from '@tanstack/react-query';
-import {
-  createEventBus,
-  createFetchHttpClient,
-  type KonnectereModule,
-} from '@konnectere/contracts';
+import { createEventBus, type KonnectereModule } from '@konnectere/contracts';
 import { toast } from '@konnectere/ui';
 import { createSessionReader } from '@/auth';
 import type { AppEnv } from '@/config/env';
@@ -14,7 +10,6 @@ import { createApiFetch } from '@/lib/api';
 import { initModules, createAppQueryClient } from '@/modules/context';
 import { validateModules } from '@/modules/compose';
 import { registeredModules } from '@/modules/registry';
-import { CONTENT_MODULE_ID } from '@/features/notifications/types';
 import type { ModuleFailure } from '@/modules/types';
 import type { ShellContextValue } from '@/shell-context';
 
@@ -113,7 +108,6 @@ export async function bootstrap(
       modules: initialised.ready,
       failures,
       events,
-      contentHttp: createFetchHttpClient({ moduleId: CONTENT_MODULE_ID, fetch: apiFetch }),
       navLabels: indexNavLabels(initialised.ready, locale, options.fallbackLocale),
     },
   };

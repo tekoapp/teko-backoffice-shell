@@ -206,7 +206,7 @@ describe('mfe:add', () => {
       '@tekoapp/crm-web@npm:@tekoapp/teko-backoffice-crm-web@1.1.0-beta.2',
     ]);
     expect(deps.fs['src/modules/registry.ts']).toContain('crmModule');
-    expect(deps.fs['src/app.css']).toContain('teko-backoffice/crm-web/dist');
+    expect(deps.fs['src/app.css']).toContain('@tekoapp/crm-web/dist');
   });
   it('--channel pisa la rama y cae a latest si no hay dist-tag', () => {
     const deps = fakeDeps({ tags, branch: 'develop' });
@@ -266,7 +266,11 @@ describe('mfe:remove', () => {
 
 describe('mfe:list y mfe:sync-channel', () => {
   const tags = {
-    '@tekoapp/teko-backoffice-crm-web': { latest: '1.0.0', beta: '1.1.0-beta.2', next: '1.0.5-next.1' },
+    '@tekoapp/teko-backoffice-crm-web': {
+      latest: '1.0.0',
+      beta: '1.1.0-beta.2',
+      next: '1.0.5-next.1',
+    },
     '@tekoapp/teko-backoffice-admin-web': { latest: '1.0.0' },
   };
   const setup = () => {

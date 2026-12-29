@@ -1,0 +1,55 @@
+# Decisiones del backoffice de TekoApp
+
+Instanciado con `pnpm knx:new` (modo `consume`) del kit konnectere 1.16.0. Las respuestas del instalador quedan en
+`platform.config.json` y [decisiones-instalacion.md](decisiones-instalacion.md).
+
+## Arquitectura
+
+```
+navegador -> shell (estático) -+-> /api/auth/v1        auth-bff (3201) -> guardian (OIDC)
+                               +-> /api/<dominio>/v1   core-bff (3205) -> core (TekoApp-Backend, /admin/*)
+```
+
+- **core**: TekoApp-Backend. Vuelve a autorizar cada llamada; el BFF no es la única barrera.
+- **MFE por grupo**: `operacion`, `finanzas`, `catalogos` (menú Operación, Finanzas, Catálogos). Después: revisión,
+  usuarios, cumplimiento y sistema.
+- **auth-bff**: solo guardian; sesión en Redis, cookie `tkb_*` (`__Host-` en producción, mismo origen); una réplica.
+- **core-bff compartido**: `common/` (transversal, extraíble) + `api/<dominio>` + `modules/<dominio>`; cada dominio en su
+  prefijo `/api/<dominio>/v1` y sin importar de otro. Partirlo en un BFF por MFE es mover esas dos carpetas y reapuntar
+  el prefijo; los MFE no cambian.
+- **Identidad**: recurso `urn:tekoapp:admin`, cliente `teko-backoffice` (confidencial, PKCE, `client_secret_post`, MFA).
+  Alta de staff y roles en la consola de guardian.
+
+## Registros de paquetes
+
+| Paquetes                                         | Registro                 | Token                                           |
+| ------------------------------------------------ | ------------------------ | ----------------------------------------------- |
+| `@josepanz/konnectere-*` (alias `@konnectere/*`) | npmjs                    | ninguno                                         |
+| `@tekoapp/teko-backoffice-*-web`                 | GitHub Packages, privado | `PACKAGES_TOKEN` (CI) o `gh auth token` (local) |
+
+El `.npmrc` solo mapea `@tekoapp`, y solo en el shell y los MFE. `minimumReleaseAge: 10080` con excepción para los
+paquetes propios.
+
+## Puertos
+
+shell 5173 (e2e 5300/5301), auth-bff 3201, core-bff 3205, MFE 5174-5176, guardian 8090, Postgres 55433, Redis 56380,
+core e2e 3100.
+
+## Desvíos del kit
+
+- Sin `admin-web`, `crm-web`, `content-web` ni notificaciones (campana, preferencias, push, `sw.js`).
+- Sin GitLab CI, k8s, despliegue ni SonarCloud; Docker solo construye y escanea (sin push). Despliegue previsto:
+  `allinone`, en la etapa de infraestructura.
+- CI con interruptores por variable (ver README). `mfe-bump` y `mfe-refresh` son de activación explícita.
+- Release de aplicaciones sin publicación en npm; el commit de release solo con el secreto `GH_TOKEN`.
+- `check-forbidden` ya no prohíbe el nombre del producto.
+- Licencia propietaria (la misma de TekoApp) en lugar de MIT.
+- core-bff: allowlist del proxy vacía; la imagen incluye `proxy-routes.yaml`.
+- Correcciones a la salida del instalador: `konnectereConfig` en `playwright.config.ts` y un assert de `scripts/mfe`.
+
+## Pendiente
+
+- Publicar los MFE `0.1.0` (manual, con tag `v0.1.0`) y generar el lockfile del shell.
+- Poppins self-hosted (OFL): la marca todavía usa la fuente por defecto de la UI.
+- Auto-redirección a guardian desde `/auth/login` y errores del callback: trabajo de autenticación.
+- Infraestructura: auth-bff exige Postgres 18.

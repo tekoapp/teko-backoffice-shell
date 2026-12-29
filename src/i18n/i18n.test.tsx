@@ -95,7 +95,7 @@ describe('re-traducción de la navegación', () => {
   it('moduleDisplayName: override shell.modules.<id>, catálogo del shell o el manifest', () => {
     const ctx = { locale: 'en', fallbackLocale: 'es', overrides: {} };
     expect(moduleDisplayName(ctx, 'crm', 'CRM')).toBe('CRM');
-    expect(moduleDisplayName(ctx, 'admin', 'Administración')).toBe('Administration');
+    expect(moduleDisplayName(ctx, 'finanzas', 'Finanzas')).toBe('Finance');
     expect(moduleDisplayName(ctx, 'tienda', 'Tienda')).toBe('Tienda');
     expect(
       moduleDisplayName(

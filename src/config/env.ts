@@ -43,6 +43,8 @@ export const envSchema = z.object({
   MF_ENABLED: z.preprocess(emptyToUndefined, booleanish.default(false)),
   REMOTES_URL: z.preprocess(emptyToUndefined, z.string().min(1).default('/config/remotes.json')),
   SENTRY_DSN: z.preprocess(emptyToUndefined, z.url().optional()),
+  /** Consola de administración de guardian: enlace del menú para `platform:admin`. */
+  GUARDIAN_CONSOLE_URL: z.preprocess(emptyToUndefined, z.url({ protocol: /^https?$/ }).optional()),
   ENVIRONMENT: z.preprocess(emptyToUndefined, z.string().min(1).default('development')),
   /**
    * Prefijo de las cookies de sesión/CSRF (`<prefijo>_sid`, `__Host-<prefijo>_csrf`), igual al `COOKIE_PREFIX` de los

@@ -1,12 +1,11 @@
 # Arquitectura de teko-backoffice-shell
 
-Contexto global: `upstream-platform/docs/architecture.md` y los ADR 0002 (contrato y Module Federation), 0003 (BFF
-por MFE), 0004 (sesión y CSRF), 0006 (alias npm) y 0008 (stack).
+Decisiones propias del backoffice (piezas, registros, puertos y desvíos del kit): [docs/decisiones-teko.md](docs/decisiones-teko.md).
 
 ## Responsabilidades
 
 El shell es un host **estático y sin datos propios**. Hace sólo lo transversal: composición de módulos, sesión,
-layout, navegación, permisos, notificaciones y configuración runtime. Toda UI de negocio vive en los MFE y sale de
+layout, navegación, permisos y configuración runtime. Toda UI de negocio vive en los MFE y sale de
 `@konnectere/ui`.
 
 ## Flujo de arranque (`src/main.tsx` -> `src/bootstrap.ts`)
@@ -27,7 +26,7 @@ layout, navegación, permisos, notificaciones y configuración runtime. Toda UI 
 ```
 RootLayout (Outlet + Toaster)
 ├─ [módulo:public]  rutas públicas de cada módulo (login, recuperación...)
-└─ RequireAuth > MainLayout (AppShell, Sidebar, Topbar, paleta, notificaciones)
+└─ RequireAuth > MainLayout (AppShell, Sidebar, Topbar, paleta de comandos)
    ├─ /  (home)   /about   /forbidden
    ├─ [módulo:private]  rutas privadas; las que cubre un NavItem con `permission` van dentro de RequirePermission
    ├─ /<id-caído>/*  aviso de módulo no disponible
@@ -43,13 +42,8 @@ Un `NavItem` con `permission` protege su ruta y todas las que cuelgan de su path
 - **Un solo registro** (`registry.ts`) en lugar de tres archivos (rutas, menú, permisos): el manifest es la fuente.
 - **Costura `@/auth`**: el shell importa `@konnectere/auth-web` sólo desde un archivo; los tests la sustituyen.
 - **HTTP**: `createFetchHttpClient` del contrato con un `fetch` envuelto (`lib/api.ts`) que centraliza 401 y avisos.
-  Una cabecera interna (`X-Knx-Silent`, se elimina antes de enviar) permite llamadas sin toast (notificaciones).
-- **Notificaciones**: el shell **reutiliza** los componentes de `@tekoapp/content-web` (`ContentInboxProvider`,
-  `NotificationBell`, `LoginAnnouncements`, `NotificationPreferences`) en lugar de un panel propio, para no duplicar
-  lista, SSE, anuncios ni preferencias. `features/notifications/content-inbox.tsx` sólo adapta: comprueba que el BFF
-  responde (`useContentAvailable`), navega con el router y reemite al bus (`notifications:unread-count`,
-  `notifications:received`) y al toast mediante `onUnreadChange`/`onReceived` (content-web >= 1.3.0). Web Push
-  (`push.ts`) y la baja de suscripciones al cerrar sesión siguen siendo del shell.
+  Una cabecera interna (`X-Knx-Silent`, se elimina antes de enviar) permite llamadas sin toast.
+- **Sin notificaciones**: el backoffice no usa el servicio de contenido del kit (ni campana ni push).
 - **Config runtime**: una sola imagen; `env.js` se genera al arrancar (`docker/18-knx-config.envsh`) y los orígenes
   de `remotes.json` se vuelcan a la CSP. `style-src 'unsafe-inline'` es necesario porque `@konnectere/ui` inyecta
   estilos de marca y sonner usa estilos en línea.
@@ -58,7 +52,6 @@ Un `NavItem` con `permission` protege su ruta y todas las que cuelgan de su path
 
 ## Seguridad
 
-Token fuera del browser (cookie `<prefijo>_sid` httpOnly, `COOKIE_PREFIX`, default `knx`); CSRF double-submit
-(`__Host-<prefijo>_csrf` + `X-CSRF-Token`, leído con `readCsrfToken()`) en métodos no seguros; enlaces de
-notificaciones restringidos a rutas internas o http(s) con `noopener`; el service worker sólo abre rutas internas;
-CSP sin `unsafe-eval`; contenedor non-root con filesystem de sólo lectura.
+Token fuera del navegador (cookie `tkb_sid` httpOnly, `__Host-` en producción); CSRF double-submit
+(`tkb_csrf` + `X-CSRF-Token`) en métodos no seguros; el enlace externo a guardian solo admite http(s) y abre con
+`noopener`; CSP sin `unsafe-eval`; contenedor non-root.

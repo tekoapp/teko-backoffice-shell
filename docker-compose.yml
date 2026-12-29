@@ -1,7 +1,6 @@
-# Compose de dev: levanta SÓLO el shell (imagen de producción) contra los BFF locales que corren en el host.
-# El ecosistema completo (Postgres, Redis, IdP, BFFs) vive en upstream-platform/compose.
-#   NPM_TOKEN=$(gh auth token) docker compose up --build
-# Shell en http://localhost:8080 ; los BFF se esperan en el host (puertos 3001-3004).
+# Levanta solo el shell (imagen de producción) contra los BFF que corren en el host.
+#   NPM_TOKEN=$(gh auth token) docker compose up --build      # token con read:packages para instalar @tekoapp
+# Shell en http://localhost:8080
 services:
   shell:
     build:
@@ -9,16 +8,16 @@ services:
       secrets: [npm_token]
     image: teko-backoffice-shell:dev
     ports:
-      - '8080:8080'
+      - '127.0.0.1:8080:8080'
     environment:
       APP_NAME: TekoApp Backoffice (compose)
       ENVIRONMENT: development
-      DEFAULT_BRAND: default
+      BRAND_URL: /config/brand.json
+      COOKIE_PREFIX: tkb
+      GUARDIAN_CONSOLE_URL: http://localhost:8090
       MF_ENABLED: 'false'
-      AUTH_UPSTREAM: http://host.docker.internal:3001
-      ADMIN_UPSTREAM: http://host.docker.internal:3002
-      CRM_UPSTREAM: http://host.docker.internal:3003
-      CONTENT_UPSTREAM: http://host.docker.internal:3004
+      AUTH_UPSTREAM: http://host.docker.internal:3201
+      CORE_UPSTREAM: http://host.docker.internal:3205
     extra_hosts:
       - 'host.docker.internal:host-gateway'
 

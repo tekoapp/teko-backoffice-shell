@@ -16,32 +16,30 @@ const configureRemotes = (page: Page, registry: string) =>
   });
 
 test.describe('Module Federation en runtime', () => {
+  test.use({ sessionMock: 'msw', sessionPermissions: ['platform:admin'] });
+
   test('carga el remote, lo integra en la navegación y comparte la sesión', async ({
     page,
     shell,
-    login,
     problems,
   }) => {
     await configureRemotes(page, 'remotes-up.json');
 
     await page.goto('/');
-    await login();
 
     await shell.gotoModule('Federado', /\/fed-demo$/);
     await expect(page.getByRole('heading', { name: 'Remote federado activo' })).toBeVisible();
-    await expect(page.getByTestId('fed-user')).toContainText('Usuario Demo');
+    await expect(page.getByTestId('fed-user')).toContainText('Usuario E2E');
     expect(problems.filter((p) => p.startsWith('pageerror:'))).toEqual([]);
   });
 
   test('con el remote caído el shell arranca y muestra el módulo como no disponible', async ({
     page,
-    login,
   }) => {
     await configureRemotes(page, 'remotes-down.json');
 
     await page.goto('/');
-    await login();
-    await expect(page.getByRole('heading', { name: /Hola, Usuario Demo/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Hola, Usuario E2E/ })).toBeVisible();
 
     await page.goto('/fed-demo');
     await expect(page.getByText('El módulo «fed-demo» no está disponible')).toBeVisible();
@@ -50,10 +48,9 @@ test.describe('Module Federation en runtime', () => {
     await expect(page.getByTestId('about-version')).not.toBeEmpty();
   });
 
-  test('un registro de remotes inválido no impide el arranque', async ({ page, login }) => {
+  test('un registro de remotes inválido no impide el arranque', async ({ page }) => {
     await configureRemotes(page, 'remotes-invalid.json');
     await page.goto('/');
-    await login();
-    await expect(page.getByRole('heading', { name: /Hola, Usuario Demo/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Hola, Usuario E2E/ })).toBeVisible();
   });
 });

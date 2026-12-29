@@ -15,7 +15,7 @@ knx_json_escape() {
 {
   echo "// Generado al arrancar el contenedor desde variables de entorno. No editar."
   echo "window.__KNX_ENV__ = {"
-  for knx_name in APP_NAME DEFAULT_BRAND BRAND BRAND_URL DEFAULT_LOCALE SUPPORTED_LOCALES I18N_OVERRIDES_URL MF_ENABLED REMOTES_URL SENTRY_DSN ENVIRONMENT COOKIE_PREFIX; do
+  for knx_name in APP_NAME DEFAULT_BRAND BRAND BRAND_URL DEFAULT_LOCALE SUPPORTED_LOCALES I18N_OVERRIDES_URL MF_ENABLED REMOTES_URL SENTRY_DSN ENVIRONMENT COOKIE_PREFIX GUARDIAN_CONSOLE_URL; do
     eval "knx_value=\${$knx_name-}"
     if [ -n "$knx_value" ]; then
       printf '  "%s": "%s",\n' "$knx_name" "$(knx_json_escape "$knx_value")"
@@ -65,7 +65,8 @@ unset knx_ns
 # Proxy /api/* opcional: un upstream general y/o uno por BFF (ADR 0003).
 export API_UPSTREAM="${API_UPSTREAM-}"
 export AUTH_UPSTREAM="${AUTH_UPSTREAM:-$API_UPSTREAM}"
-export ADMIN_UPSTREAM="${ADMIN_UPSTREAM:-$API_UPSTREAM}"
-export CRM_UPSTREAM="${CRM_UPSTREAM:-$API_UPSTREAM}"
-export CONTENT_UPSTREAM="${CONTENT_UPSTREAM:-$API_UPSTREAM}"
+export CORE_UPSTREAM="${CORE_UPSTREAM:-$API_UPSTREAM}"
+export OPERACION_UPSTREAM="${OPERACION_UPSTREAM:-$CORE_UPSTREAM}"
+export FINANZAS_UPSTREAM="${FINANZAS_UPSTREAM:-$CORE_UPSTREAM}"
+export CATALOGOS_UPSTREAM="${CATALOGOS_UPSTREAM:-$CORE_UPSTREAM}"
 unset knx_name knx_value knx_origins
