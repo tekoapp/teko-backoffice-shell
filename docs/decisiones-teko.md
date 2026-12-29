@@ -53,8 +53,13 @@ core e2e 3100.
   privados (un paquete público no puede volver a privado); (2) pushear las ramas de cada MFE (sin tag `v*` el release
   no publica); (3) publicar `0.1.0` a mano desde `master` y pushear el tag `v0.1.0`; (4) verificar la visibilidad y dar
   acceso de lectura al shell; (5) instalar en el shell y commitear el lockfile. Detalle en el README de cada MFE.
-- Poppins self-hosted (OFL): la marca todavía usa la fuente por defecto de la UI.
-- Auto-redirección a guardian desde `/auth/login` y errores del callback: trabajo de autenticación.
 - Infraestructura: auth-bff exige Postgres 18.
 - Infraestructura: en `allinone`, el `env.js` que genera el kit no incluye `GUARDIAN_CONSOLE_URL` y el enlace a guardian
   no aparece. Agregar la clave en el kit o entregar un `env.js` propio. En la imagen nginx del shell sí se emite.
+
+## Login y e2e real (2026-12-29)
+
+- `/auth/login` reemplaza la pantalla del kit y redirige sola a guardian; con `?error=` no redirige, para evitar ciclos.
+- Mientras se sale hacia guardian (logout) el login automático no navega: pisaría la salida.
+- Poppins self-hosted (OFL, `@fontsource/poppins`, subconjunto latin): sin pedidos a terceros.
+- El stack de e2e es local (compose `tkb-e2e`) y el registro en guardian va por su API de administración, sin navegador.

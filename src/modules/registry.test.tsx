@@ -37,13 +37,18 @@ describe('composición con los módulos del backoffice', () => {
   });
 
   it('platform:admin ve los tres grupos', () => {
-    expect(paths(['platform:admin'])).toEqual(['/operations', '/finance', '/catalogs']);
+    expect(paths(['platform:admin'])).toEqual([
+      '/operations',
+      '/finance',
+      '/catalogs',
+      '/catalogs/categories',
+    ]);
   });
 
   it('cada permiso habilita solo su grupo', () => {
     expect(paths(['teko:dashboard.read'])).toEqual(['/operations']);
     expect(paths(['teko:payments-refund.manage'])).toEqual(['/finance']);
-    expect(paths(['teko:categories.read'])).toEqual(['/catalogs']);
+    expect(paths(['teko:categories.read'])).toEqual(['/catalogs', '/catalogs/categories']);
   });
 
   it('las rutas de cada grupo exigen su permiso', () => {

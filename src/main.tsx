@@ -15,6 +15,7 @@ import { bootstrap } from '@/bootstrap';
 import { readEnv } from '@/config/env';
 import { loadRuntimeConfig } from '@/config/runtime';
 import { shellText } from '@/i18n/messages';
+import { leaveTo } from '@/lib/leave';
 import { initTelemetry } from '@/lib/telemetry';
 import { createAppRouter } from '@/router/create-router';
 import { ShellProvider, useShell } from '@/shell-context';
@@ -68,7 +69,10 @@ async function start(): Promise<void> {
             <ThemeProvider brand={brand} {...(source === 'default' ? {} : { brands: [brand] })}>
               <TooltipProvider>
                 <ShellProvider value={shell}>
-                  <SessionProvider onLoggedOut={() => void router.navigate(authPaths.loggedOut)}>
+                  <SessionProvider
+                    redirect={leaveTo}
+                    onLoggedOut={() => void router.navigate(authPaths.loggedOut)}
+                  >
                     <SessionEvents />
                     <RouterProvider router={router} />
                   </SessionProvider>

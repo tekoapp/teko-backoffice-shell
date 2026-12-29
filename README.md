@@ -47,6 +47,38 @@ E2E_PORT=5300 pnpm e2e        # Playwright con sesión simulada (MSW)
 
 Sin backends: `pnpm dev:mocks` (la sesión se siembra en `sessionStorage`, clave `knx:mock:session`).
 
+## Login
+
+`/auth/login` no tiene botón intermedio: manda directo a guardian (`/api/auth/v1/login/guardian`). Si auth-bff devuelve
+`?error=<código>` se muestra el motivo y un botón para reintentar. Tras el logout se vuelve a `/auth/logged-out`.
+
+## e2e real (guardian, BFF y core locales)
+
+Requiere Docker y, clonados al lado, `teko-backoffice-auth-bff` y `teko-backoffice-core-bff` (o `E2E_AUTH_BFF_DIR` /
+`E2E_CORE_BFF_DIR`) con sus dependencias instaladas. El core-bff debe estar compilado (`pnpm build`) y tener su `.env`.
+El cruzado además usa `TekoApp-Backend` (`../../TekoApp-Backend` o `E2E_BACKEND_DIR`) con su stack e2e arriba
+(`pnpm e2e:up` y `pnpm e2e:serve`, puerto 3100). Puertos libres: 8090, 55433, 56380, 3201, 3205 y 5173.
+
+En el `.env.e2e` del core: `GUARDIAN_ISSUER=http://localhost:8090`,
+`GUARDIAN_JWKS_URI=http://localhost:8090/.well-known/jwks.json`, `GUARDIAN_AUDIENCE=urn:tekoapp:admin` y, en
+`BFF_FORWARD_SECRET`, el mismo valor que `BACKEND_BFF_FORWARD_KEY` del core-bff.
+
+```bash
+pnpm e2e:stack                            # compose tkb-e2e + bootstrap de guardian + .env y migraciones de auth-bff
+pnpm e2e:real e2e/guardian.real.spec.ts   # smoke @real: login con TOTP, Panel, logout y permisos
+pnpm e2e:real                             # smoke y cruzado con el core (e2e/cross.real.spec.ts)
+pnpm e2e:stack:down                       # baja el stack y conserva los volúmenes
+```
+
+El cruzado verifica las pantallas de los MFE: necesita versiones publicadas que las incluyan. Las capturas quedan en
+`e2e/artifacts/` (ignorado por git).
+
+- El bootstrap (`scripts/guardian-bootstrap.mjs`) es idempotente: crea el recurso `urn:tekoapp:admin`, el catálogo de
+  permisos, los roles `teko-superadmin|finanzas|catalogos|lectura`, el cliente `teko-backoffice` (con MFA) y un usuario
+  por rol con TOTP.
+- Los secretos quedan en `e2e/.state/` (ignorado por git) y en el `.env` de auth-bff. Van juntos con los volúmenes: si
+  se borra uno hay que borrar el otro (`pnpm e2e:stack:down` y `docker volume rm tkb-e2e_guardian-postgres-data`).
+
 ## Configuración runtime
 
 `public/config/env.js` en desarrollo; en el contenedor lo genera `docker/18-knx-config.envsh` desde variables de entorno.

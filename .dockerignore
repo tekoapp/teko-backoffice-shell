@@ -12,3 +12,4 @@ Dockerfile*
 docker-compose*.yml
 k8s
 test/qa
+e2e/.state

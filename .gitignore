@@ -10,3 +10,8 @@ test-results
 .DS_Store
 dist-e2e
 dist-e2e-remote
+e2e/.state
+
+# Capturas y logs del e2e real
+e2e/artifacts/
+test/qa/informes/artefactos/

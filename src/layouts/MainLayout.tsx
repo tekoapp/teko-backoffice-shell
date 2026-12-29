@@ -128,7 +128,8 @@ export function MainLayout() {
       }
       header={
         <Topbar
-          logo={<BrandLogo />}
+          // En móvil la barra no entra: se muestra solo el isotipo y se angosta el selector de idioma.
+          logo={<BrandLogo className="max-sm:[&>span]:sr-only" />}
           search={
             <Button
               variant="outline"
@@ -136,11 +137,11 @@ export function MainLayout() {
               className="w-full max-w-xs justify-start text-muted-foreground"
               onClick={() => setPaletteOpen(true)}
             >
-              {t('search.button')} <kbd className="ml-auto text-xs">Ctrl K</kbd>
+              {t('search.button')} <kbd className="ml-auto text-xs max-sm:hidden">Ctrl K</kbd>
             </Button>
           }
           brandSelector={brands.length > 1 ? <BrandSelector /> : null}
-          actions={<LocaleSwitcher />}
+          actions={<LocaleSwitcher className="max-sm:w-28" />}
           themeToggle={<ThemeToggle />}
           userMenu={
             <UserMenu
