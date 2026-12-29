@@ -47,6 +47,28 @@ E2E_PORT=5300 pnpm e2e        # Playwright con sesión simulada (MSW)
 
 Sin backends: `pnpm dev:mocks` (la sesión se siembra en `sessionStorage`, clave `knx:mock:session`).
 
+## Login
+
+`/auth/login` no tiene botón intermedio: manda directo a guardian (`/api/auth/v1/login/guardian`). Si auth-bff devuelve
+`?error=<código>` se muestra el motivo y un botón para reintentar. Tras el logout se vuelve a `/auth/logged-out`.
+
+## e2e real (guardian y auth-bff locales)
+
+Requiere Docker, el repo `teko-backoffice-auth-bff` clonado al lado (o `E2E_AUTH_BFF_DIR`) con sus dependencias
+instaladas, y los puertos 8090, 55433, 56380, 3201 y 5173 libres.
+
+```bash
+pnpm e2e:stack        # compose tkb-e2e + bootstrap de guardian + .env, build y migraciones de auth-bff
+pnpm e2e:real         # smoke @real: login con TOTP, Panel, logout y permisos
+pnpm e2e:stack:down   # baja el stack y conserva los volúmenes
+```
+
+- El bootstrap (`scripts/guardian-bootstrap.mjs`) es idempotente: crea el recurso `urn:tekoapp:admin`, el catálogo de
+  permisos, los roles `teko-superadmin|finanzas|catalogos|lectura`, el cliente `teko-backoffice` (con MFA) y un usuario
+  por rol con TOTP.
+- Los secretos quedan en `e2e/.state/` (ignorado por git) y en el `.env` de auth-bff. Van juntos con los volúmenes: si
+  se borra uno hay que borrar el otro (`pnpm e2e:stack:down` y `docker volume rm tkb-e2e_guardian-postgres-data`).
+
 ## Configuración runtime
 
 `public/config/env.js` en desarrollo; en el contenedor lo genera `docker/18-knx-config.envsh` desde variables de entorno.
