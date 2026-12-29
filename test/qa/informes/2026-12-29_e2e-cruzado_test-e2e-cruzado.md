@@ -59,3 +59,9 @@ No forma parte de ningún caso y no se identificó quién lo pidió. El core avi
 
 APROBADO CON OBSERVACIONES: los flujos pasan contra los servicios reales con los MFE de las ramas de trabajo; falta
 publicarlos (DEF-BO-002) para que el shell commiteado los incluya.
+
+## Corrección posterior del CI del PR
+
+Con los MFE `0.2.0-beta.1` instalados desde el registro, "Catálogos" es un desplegable con la subsección "Categorías":
+la prueba de humo con sesión simulada ahora lo abre antes de entrar. El secreto del test de TOTP (vector público de RFC 6238) se genera al correr. Última corrida: 177 unitarias de 177, 19 e2e de 19, lint, tipos, formato, build y
+presupuesto de bundle sin fallos.
