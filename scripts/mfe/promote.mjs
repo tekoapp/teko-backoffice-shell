@@ -4,7 +4,7 @@
 // corta `prom/<from>-to-<to>` desde el destino, mergea el origen sin commitear, restaura esos tres archivos del destino y
 // abre el PR. Soporta la promoción (develop->qa, qa->master) y el back-merge (master->qa, qa->develop).
 // Uso: node scripts/mfe/promote.mjs --from <rama> --to <rama> [--dry-run] [--no-pr] [--provider gitlab]
-// Entorno GitHub: GH_TOKEN (PACKAGES_TOKEN: un PR creado con GITHUB_TOKEN no dispara CI). Requiere checkout con fetch-depth 0.
+// Entorno GitHub: GH_TOKEN (un PAT: un PR creado con GITHUB_TOKEN no dispara CI). Requiere checkout con fetch-depth 0.
 // Entorno GitLab (--provider gitlab): MFE_BUMP_TOKEN (api + write_repository), CI_SERVER_HOST y CI_PROJECT_PATH. El MR se
 // crea con push options al pushear la rama (igual que bump.mjs).
 import { spawnSync } from 'node:child_process';

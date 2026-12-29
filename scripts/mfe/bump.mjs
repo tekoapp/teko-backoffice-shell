@@ -5,7 +5,7 @@
 // Entrada (variables de entorno, las pone el workflow desde client_payload o workflow_dispatch):
 //   MFE_PACKAGE  @tekoapp/teko-backoffice-<id>-web     MFE_VERSION  versión exacta
 //   MFE_CHANNEL  beta|next|latest                  MFE_MODE     mr|auto-merge
-//   GH_TOKEN     PACKAGES_TOKEN (scope repo); GITHUB_REPOSITORY del shell
+//   GH_TOKEN     token con contents y pull-requests del shell; GITHUB_REPOSITORY del shell
 //   --dry-run    valida y muestra el plan sin tocar nada
 //   --refresh <rama>   modo de refresco (sin variables MFE_*): rehace sobre <rama> los PRs/MRs abiertos `mfe/*` que quedaron
 //                      en conflicto o desactualizados (otro bump mergeó antes). Paquete y versión salen del título.
