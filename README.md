@@ -127,3 +127,15 @@ Cada job se evalúa antes de tomar un runner. Variables de organización o de re
 Con el plan Free de GitHub, las variables y los secretos de organización no llegan a repos privados. Al pasar este
 repo a privado, para volver a encender el CI hay que cargar en el propio repo `ACTIONS_ON_PRIVATE=true` y `PACKAGES_TOKEN` (también como secreto de Dependabot) y `GH_TOKEN` (o
 subir de plan). El apagado por defecto no depende de esa carga.
+
+## Despliegue en Vercel
+
+El shell también corre como sitio estático en Vercel. `scripts/vercel-output.mjs` arma la salida de la Build Output API a
+partir de `dist/` y hace lo mismo que el contenedor nginx: `config/env.js` desde variables de entorno, proxies de `/api/*`
+a los BFF, cabeceras de seguridad y fallback de la SPA. Configuración del proyecto:
+
+| Campo           | Valor                                                                                              |
+| --------------- | -------------------------------------------------------------------------------------------------- |
+| Install command | `env "npm_config_//npm.pkg.github.com/:_authToken=$PACKAGES_TOKEN" pnpm install --frozen-lockfile` |
+| Build command   | `pnpm build && node scripts/vercel-output.mjs`                                                     |
+| Variables       | `PACKAGES_TOKEN`, `AUTH_UPSTREAM`, `CORE_UPSTREAM` y las de `window.__KNX_ENV__` que haga falta    |
