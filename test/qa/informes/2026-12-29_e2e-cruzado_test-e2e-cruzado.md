@@ -33,11 +33,11 @@ del documento. En 390 px la tabla se desplaza dentro de su contenedor.
 
 ## Defectos
 
-| ID         | Severidad | Descripción                                                                           | Estado                                     |
-| ---------- | --------- | ------------------------------------------------------------------------------------- | ------------------------------------------ |
-| DEF-BO-001 | media     | a 390 px la barra superior medía 493 px y desplazaba toda la página                   | corregido en el shell                      |
-| DEF-BO-002 | alta      | los MFE `0.1.0` publicados no traen las pantallas: el shell commiteado no las muestra | abierto: publicar y actualizar el lockfile |
-| DEF-BO-003 | baja      | el logo tiene mucho margen transparente y el isotipo casi no se ve en la barra        | abierto                                    |
+| ID         | Severidad | Descripción                                                                           | Estado                                       |
+| ---------- | --------- | ------------------------------------------------------------------------------------- | -------------------------------------------- |
+| DEF-BO-001 | media     | a 390 px la barra superior medía 493 px y desplazaba toda la página                   | corregido en el shell                        |
+| DEF-BO-002 | alta      | los MFE `0.1.0` publicados no traen las pantallas: el shell commiteado no las muestra | corregido: MFE `0.2.0-beta.1` en el lockfile |
+| DEF-BO-003 | baja      | el logo tiene mucho margen transparente y el isotipo casi no se ve en la barra        | corregido: logo recortado a 276 px           |
 
 ## Logs de servicios
 
@@ -57,8 +57,8 @@ No forma parte de ningún caso y no se identificó quién lo pidió. El core avi
 
 ## Veredicto
 
-APROBADO CON OBSERVACIONES: los flujos pasan contra los servicios reales con los MFE de las ramas de trabajo; falta
-publicarlos (DEF-BO-002) para que el shell commiteado los incluya.
+APROBADO: los flujos pasan contra los servicios reales. DEF-BO-002 quedó corregido al publicar los MFE `0.2.0-beta.1`
+y fijarlos en el lockfile; DEF-BO-003, al recortar el margen del logo.
 
 ## Corrección posterior del CI del PR
 
