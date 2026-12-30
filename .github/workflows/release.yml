@@ -1,5 +1,5 @@
 # Release con semantic-release: master = estable (latest), qa = next, develop = beta.
-# Aplicación: tag y GitHub Release, sin publicar en npm; después construye la imagen (sin push).
+# Aplicación: tag y GitHub Release, sin publicar en npm; después construye la imagen y la publica en ghcr.
 # El commit de release (CHANGELOG.md y package.json) necesita el secreto GH_TOKEN porque las ramas están protegidas;
 # sin él se saltea ese commit con un aviso y el release sigue (la versión la llevan los tags).
 # Interruptores (variables de org o repo; ausente = encendido): ver README, "GitHub Actions".
@@ -26,6 +26,8 @@ jobs:
     timeout-minutes: 20
     outputs:
       released: ${{ steps.release.outputs.released }}
+      version: ${{ steps.release.outputs.version }}
+      channel: ${{ steps.release.outputs.channel }}
     env:
       HAS_GH_TOKEN: ${{ secrets.GH_TOKEN != '' }}
     steps:
@@ -56,6 +58,10 @@ jobs:
           after="$(git tag --points-at HEAD)"
           if [ "$before" != "$after" ]; then released=true; else released=false; fi
           echo "released=$released" >> "$GITHUB_OUTPUT"
+          tag="$(git tag --points-at HEAD | grep -E '^v[0-9]' | head -n 1 || true)"
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+          case "$GITHUB_REF_NAME" in master) channel=latest ;; qa) channel=next ;; *) channel=beta ;; esac
+          echo "channel=$channel" >> "$GITHUB_OUTPUT"
         env:
           RELEASE_COMMIT: ${{ env.HAS_GH_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GH_TOKEN || github.token }}
@@ -66,7 +72,10 @@ jobs:
     uses: ./.github/workflows/docker.yml
     with:
       ref: ${{ github.ref_name }}
+      push: true
+      version: ${{ needs.release.outputs.version }}
+      channel: ${{ needs.release.outputs.channel }}
     permissions:
       contents: read
-      packages: read
+      packages: write
     secrets: inherit

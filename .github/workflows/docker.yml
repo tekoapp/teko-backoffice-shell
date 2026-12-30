@@ -1,4 +1,5 @@
-# Build y escaneo de la imagen. NO publica en ningún registro hasta definir la infraestructura.
+# Build y escaneo de la imagen. Llamado desde el release (push: true), publica en ghcr.io/<org>/<repo> con la
+# versión y el canal (beta, next o latest) solo si Trivy pasó. Corrido a mano, solo construye y escanea.
 # Interruptores (variables de org o repo; ausente = encendido): ver README, "GitHub Actions".
 name: Docker
 
@@ -9,6 +10,18 @@ on:
         description: Rama a construir
         type: string
         required: true
+      push:
+        description: Publicar la imagen en ghcr (solo desde el release)
+        type: boolean
+        default: false
+      version:
+        description: Versión publicada por semantic-release (sin la v)
+        type: string
+        default: ''
+      channel:
+        description: Canal de la rama (beta, next o latest)
+        type: string
+        default: ''
   workflow_dispatch:
     inputs:
       ref:
@@ -30,6 +43,9 @@ jobs:
     if: vars.ACTIONS_ENABLED != 'false' && (github.event.repository.private != true || vars.ACTIONS_ON_PRIVATE == 'true') && vars.DOCKER_ENABLED != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v7
         with:
@@ -63,3 +79,23 @@ jobs:
           ignore-unfixed: true
           format: table
           exit-code: '1'
+      # Publicar: interruptor propio IMAGE_PUBLISH_ENABLED (ausente = encendido). Se sube la misma imagen escaneada.
+      - name: Login en ghcr
+        if: inputs.push && inputs.version != '' && vars.IMAGE_PUBLISH_ENABLED != 'false'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publicar en ghcr
+        if: inputs.push && inputs.version != '' && vars.IMAGE_PUBLISH_ENABLED != 'false'
+        env:
+          VERSION: ${{ inputs.version }}
+          CHANNEL: ${{ inputs.channel }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          for tag in "$VERSION" "$CHANNEL"; do
+            [ -n "$tag" ] || continue
+            docker tag scan-runtime:ci "$image:$tag"
+            docker push "$image:$tag"
+          done
