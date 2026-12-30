@@ -112,7 +112,8 @@ Cada job se evalúa antes de tomar un runner. Variables de organización o de re
 | `SECURITY_SCAN_ENABLED`                                                  | gitleaks, Trivy, jscpd, CodeQL, dependency-review               | encendido                |
 | `E2E_ENABLED`                                                            | job de Playwright                                               | encendido                |
 | `RELEASE_ENABLED`                                                        | release (tag y GitHub Release)                                  | encendido                |
-| `DOCKER_ENABLED`                                                         | build y escaneo de imagen (no se publica)                       | encendido                |
+| `DOCKER_ENABLED`                                                         | build y escaneo de imagen (el release la publica en ghcr)       | encendido                |
+| `IMAGE_PUBLISH_ENABLED`                                                  | publicación de la imagen en ghcr desde el release               | encendido                |
 | `MFE_NOTIFY_ENABLED`                                                     | **al revés**: solo con `true` corren `mfe-bump` y `mfe-refresh` | apagado                  |
 | `MFE_DRIFT_REPORT`                                                       | **al revés**: solo con `true` corre el reporte semanal          | apagado                  |
 | `SECURITY_CODEQL`, `SECURITY_DEPENDENCY_REVIEW`, `SECURITY_SARIF_UPLOAD` | con `true` los activa en privado                                | solo en público          |
