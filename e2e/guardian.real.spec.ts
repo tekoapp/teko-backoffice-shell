@@ -21,7 +21,7 @@ test('@real staff: login con TOTP, Panel y logout en guardian', async ({ page, s
   await expect(page.getByLabel('Contraseña')).toBeVisible();
 });
 
-test('@real teko-lectura: ve Operación y no accede a Finanzas', async ({ page, shell }) => {
+test('@real teko-readonly: ve Operación y no accede a Finanzas', async ({ page, shell }) => {
   await loginStaff(page, 'readonly');
 
   await expect(shell.nav().getByRole('link', { name: 'Operación' })).toBeVisible();

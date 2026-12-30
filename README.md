@@ -74,7 +74,7 @@ El cruzado verifica las pantallas de los MFE: necesita versiones publicadas que 
 `e2e/artifacts/` (ignorado por git).
 
 - El bootstrap (`scripts/guardian-bootstrap.mjs`) es idempotente: crea el recurso `urn:tekoapp:admin`, el catálogo de
-  permisos, los roles `teko-superadmin|finanzas|catalogos|lectura`, el cliente `teko-backoffice` (con MFA) y un usuario
+  permisos, los roles `teko-superadmin|finance|catalogs|readonly`, el cliente `teko-backoffice` (con MFA) y un usuario
   por rol con TOTP.
 - Los secretos quedan en `e2e/.state/` (ignorado por git) y en el `.env` de auth-bff. Van juntos con los volúmenes: si
   se borra uno hay que borrar el otro (`pnpm e2e:stack:down` y `docker volume rm tkb-e2e_guardian-postgres-data`).

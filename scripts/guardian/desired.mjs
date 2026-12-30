@@ -36,26 +36,29 @@ export const PERMISSIONS = [
 
 export const ROLES = {
   'teko-superadmin': ['admin:all'],
-  'teko-finanzas': [
+  'teko-finance': [
     DASHBOARD,
     'payments:audit:read',
     'payments:refund:manage',
     'disputes:adjudication:manage',
   ],
-  'teko-catalogos': [
+  'teko-catalogs': [
     DASHBOARD,
     'categories:catalog:manage',
     'material-catalog:catalog:manage',
     'professional-document-types:catalog:manage',
   ],
-  'teko-lectura': [DASHBOARD],
+  'teko-readonly': [DASHBOARD],
 };
+
+/** Nombres de rol anteriores (en español): la provisión los borra si siguen en guardian. */
+export const RETIRED_ROLES = ['teko-finanzas', 'teko-catalogos', 'teko-lectura'];
 
 export const USERS = [
   { key: 'superadmin', role: 'teko-superadmin', name: 'Staff Superadmin' },
-  { key: 'finance', role: 'teko-finanzas', name: 'Staff Finanzas' },
-  { key: 'catalogs', role: 'teko-catalogos', name: 'Staff Catálogos' },
-  { key: 'readonly', role: 'teko-lectura', name: 'Staff Lectura' },
+  { key: 'finance', role: 'teko-finance', name: 'Staff Finanzas' },
+  { key: 'catalogs', role: 'teko-catalogs', name: 'Staff Catálogos' },
+  { key: 'readonly', role: 'teko-readonly', name: 'Staff Lectura' },
 ].map((user) => ({ ...user, email: `${user.key}@tekoapp.test` }));
 
 /** Cliente OAuth del backoffice (confidencial, PKCE, `client_secret_post` y MFA obligatorio). */
