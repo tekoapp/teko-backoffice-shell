@@ -1,4 +1,4 @@
-import { PERMISSIONS, RESOURCE, ROLES, USERS, clientSettings } from './desired.mjs';
+import { PERMISSIONS, RESOURCE, RETIRED_ROLES, ROLES, USERS, clientSettings } from './desired.mjs';
 import { authorize } from './interaction.mjs';
 import { newPassword } from './state.mjs';
 
@@ -37,6 +37,9 @@ async function ensureRoles(api, base, resourceId) {
       permissions,
     });
     ids[name] = role.id;
+  }
+  for (const retired of existing.filter((role) => RETIRED_ROLES.includes(role.name))) {
+    await api.call('DELETE', `${base}/roles/${retired.id}`);
   }
   return ids;
 }

@@ -128,7 +128,7 @@ test('@real móvil: el menú se abre, navega y se cierra', async ({ page }) => {
   await expect.poll(async () => (await sidebar.boundingBox())?.width ?? 0).toBeLessThan(expanded);
 });
 
-test('@real teko-lectura: sin Finanzas ni Catálogos y 403 por URL y por API', async ({
+test('@real teko-readonly: sin Finanzas ni Catálogos y 403 por URL y por API', async ({
   page,
   shell,
 }) => {
@@ -151,9 +151,7 @@ test('@real teko-lectura: sin Finanzas ni Catálogos y 403 por URL y por API', a
   await expect(page.getByRole('heading', { name: 'Usuarios' })).toBeVisible();
 });
 
-test('@real teko-finanzas: lista, aprueba, rechaza y la doble decisión da 409', async ({
-  page,
-}) => {
+test('@real teko-finance: lista, aprueba, rechaza y la doble decisión da 409', async ({ page }) => {
   const account = await loginStaff(page, 'finance', { path: '/finance' });
   const [toApprove, toReject, toRace] = refunds as [PendingRefund, PendingRefund, PendingRefund];
   const main = page.getByRole('main');
@@ -215,7 +213,7 @@ test('@real teko-finanzas: lista, aprueba, rechaza y la doble decisión da 409',
   expect((await statusOf(toRace.referenceId)).status).toBe('REJECTED');
 });
 
-test('@real teko-catalogos: alta, edición, visibilidad y baja verificadas en el core', async ({
+test('@real teko-catalogs: alta, edición, visibilidad y baja verificadas en el core', async ({
   page,
 }) => {
   await loginStaff(page, 'catalogs', { path: '/catalogs/categories' });

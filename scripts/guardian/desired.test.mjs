@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PERMISSIONS, ROLES, USERS, clientSettings } from './desired.mjs';
+import { PERMISSIONS, RETIRED_ROLES, ROLES, USERS, clientSettings } from './desired.mjs';
 
 const PERMISSION_KEY = /^[a-z][a-z0-9_-]{0,40}(:[a-z0-9_*-]{1,40}){0,3}$/;
 
@@ -14,7 +14,8 @@ describe('estado deseado en guardian', () => {
     for (const permissions of Object.values(ROLES)) {
       expect(permissions.filter((key) => !PERMISSIONS.includes(key))).toEqual([]);
     }
-    expect(ROLES['teko-lectura']).toEqual(['dashboard:read']);
+    expect(ROLES['teko-readonly']).toEqual(['dashboard:read']);
+    expect(RETIRED_ROLES.filter((name) => name in ROLES)).toEqual([]);
     expect(USERS.map((user) => user.role).sort()).toEqual(Object.keys(ROLES).sort());
   });
 
