@@ -5,7 +5,6 @@ import {
   AlertTitle,
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
   EmptyState,
@@ -64,10 +63,22 @@ export function HomePage() {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {cards.map(({ module, items }) => (
-            <Card key={module.id} data-testid={`module-card-${module.id}`}>
-              <CardHeader>
+            <Card
+              key={module.id}
+              data-testid={`module-card-${module.id}`}
+              className="transition-shadow hover:shadow-md"
+            >
+              <CardHeader className="flex-row items-center gap-3 space-y-0">
+                {/* El ícono de la primera entrada identifica la sección; la versión queda en «Acerca de». */}
+                {items[0]?.icon ? (
+                  <span
+                    aria-hidden="true"
+                    className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"
+                  >
+                    <Icon name={items[0].icon} size={20} />
+                  </span>
+                ) : null}
                 <CardTitle>{module.displayName}</CardTitle>
-                <CardDescription>v{module.version}</CardDescription>
               </CardHeader>
               <CardContent>
                 <ul className="space-y-1">

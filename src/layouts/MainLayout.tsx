@@ -76,10 +76,27 @@ function useUserMenuItems(): UserMenuItem[] {
   ];
 }
 
+/** Abre la paleta de búsqueda; en móvil queda solo la lupa. */
+function SearchButton({ onOpen }: { onOpen: () => void }) {
+  const t = useShellT();
+  return (
+    <Button
+      variant="outline"
+      size="sm"
+      className="w-full max-w-xs justify-start text-muted-foreground max-sm:w-9 max-sm:justify-center max-sm:px-0"
+      aria-label={t('search.button')}
+      onClick={onOpen}
+    >
+      <Icon name="search" size={16} />
+      <span className="max-sm:sr-only">{t('search.button')}</span>
+      <kbd className="ml-auto text-xs max-sm:hidden">Ctrl K</kbd>
+    </Button>
+  );
+}
+
 /** Layout de las rutas privadas: sidebar (navegación de los módulos), y topbar. */
 export function MainLayout() {
   const { brands } = useTheme();
-  const t = useShellT();
   const { session, logout } = useSession();
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -130,16 +147,7 @@ export function MainLayout() {
         <Topbar
           // En móvil la barra no entra: se muestra solo el isotipo y se angosta el selector de idioma.
           logo={<BrandLogo className="max-sm:[&>span]:sr-only" />}
-          search={
-            <Button
-              variant="outline"
-              size="sm"
-              className="w-full max-w-xs justify-start text-muted-foreground"
-              onClick={() => setPaletteOpen(true)}
-            >
-              {t('search.button')} <kbd className="ml-auto text-xs max-sm:hidden">Ctrl K</kbd>
-            </Button>
-          }
+          search={<SearchButton onOpen={() => setPaletteOpen(true)} />}
           brandSelector={brands.length > 1 ? <BrandSelector /> : null}
           actions={<LocaleSwitcher className="max-sm:w-28" />}
           themeToggle={<ThemeToggle />}

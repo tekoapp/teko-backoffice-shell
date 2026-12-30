@@ -14,6 +14,16 @@
 /* mfe:sources:end */
 
 /* Fuente de la marca. Va sin capa para ganar a la que declara el tema de la UI. */
+/* Tailwind 4 pinta los bordes sin color con `currentColor` (casi negro): se usa el token de la marca. */
+@layer base {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    border-color: var(--color-border);
+  }
+}
+
 :root {
   --knx-font-sans: 'Poppins', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 }

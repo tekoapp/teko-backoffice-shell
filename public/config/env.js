@@ -6,7 +6,7 @@ window.__KNX_ENV__ = {
   // Consola de guardian (enlace "Staff y roles (guardian)", solo platform:admin).
   GUARDIAN_CONSOLE_URL: 'http://localhost:8090',
   DEFAULT_BRAND: 'default',
-  // DEFAULT_LOCALE: 'es',
+  DEFAULT_LOCALE: 'es',
   // SUPPORTED_LOCALES: 'es,en',
   // I18N_OVERRIDES_URL: '/config/i18n-overrides.json',
   MF_ENABLED: 'false',
