@@ -42,10 +42,7 @@
       "core-bff": {
         "mode": "proxy",
         "m2m": {
-          "mode": "session-token",
-          "actorAssertion": {
-            "alg": "EdDSA"
-          }
+          "mode": "token-exchange"
         },
         "upstream": "http://localhost:3100"
       }
