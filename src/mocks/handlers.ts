@@ -4,6 +4,19 @@ import type { Session } from '@konnectere/contracts';
 const AUTH = '/api/auth/v1';
 const STORAGE_KEY = 'knx:mock:session';
 
+/** Cuentas ficticias para la búsqueda global en modo simulado. */
+const DEMO_USERS = [
+  ['u-ana', 'Ana', 'Benítez', 'ana.benitez@example.com', 'ACTIVE'],
+  ['u-andres', 'Andrés', 'Giménez', 'andres.gimenez@example.com', 'ACTIVE'],
+  ['u-mariana', 'Mariana', 'López', 'mariana.lopez@example.com', 'INACTIVE'],
+].map(([referenceId, firstName, lastName, email, status]) => ({
+  referenceId,
+  firstName,
+  lastName,
+  email,
+  status,
+}));
+
 export const DEMO_SESSION: Session = {
   userId: 'u-demo',
   provider: 'guardian',
@@ -62,6 +75,13 @@ export function createHandlers(state: MockState = createMockState()): HttpHandle
       state.session = null;
       storage()?.removeItem(STORAGE_KEY);
       return HttpResponse.json({ endSessionUrl: null });
+    }),
+    http.get('/api/operations/v1/users', ({ request }) => {
+      const term = (new URL(request.url).searchParams.get('search') ?? '').toLowerCase();
+      const data = DEMO_USERS.filter((user) =>
+        `${user.firstName} ${user.lastName} ${user.email}`.toLowerCase().includes(term),
+      );
+      return HttpResponse.json({ data });
     }),
   ];
 }

@@ -5,7 +5,6 @@ import {
   BrandLogo,
   BrandSelector,
   Button,
-  CommandPalette,
   Icon,
   LocaleSwitcher,
   Sidebar,
@@ -13,14 +12,14 @@ import {
   Topbar,
   UserMenu,
   useTheme,
-  prepareNavItems,
   type UserMenuItem,
 } from '@konnectere/ui';
 import type { NavItem } from '@konnectere/contracts';
 import { authPaths, useSession } from '@/auth';
 import { useLocalizedModules } from '@/i18n/use-localized';
 import { useShellT } from '@/i18n/use-shell-t';
-import { buildNavigation, flattenNavigation } from '@/modules/compose';
+import { buildNavigation } from '@/modules/compose';
+import { GlobalSearch } from '@/palette/GlobalSearch';
 import { useShell } from '@/shell-context';
 import {
   ABOUT_ITEM,
@@ -29,13 +28,11 @@ import {
   guardianConsoleItem,
   isExternalPath,
   isPathActive,
-  openExternal,
 } from './nav';
 
-/** Navegación visible para la sesión y los ítems de la paleta de comandos. */
+/** Árbol de navegación del menú lateral (y de las pantallas del buscador) y su filtro de permisos. */
 function useNavigationModel() {
-  const { session, hasPermission } = useSession();
-  const navigate = useNavigate();
+  const { hasPermission } = useSession();
   const t = useShellT();
   const consoleUrl = useShell().env.GUARDIAN_CONSOLE_URL;
   // Los labels de los módulos se re-traducen al cambiar de idioma (y aplican los overrides del operador).
@@ -50,22 +47,7 @@ function useNavigationModel() {
     [modules, t, consoleUrl],
   );
   const canSee = (item: NavItem) => item.permission === undefined || hasPermission(item.permission);
-
-  const paletteItems = useMemo(
-    () =>
-      flattenNavigation(prepareNavItems(navigation, canSee)).map((item) => ({
-        id: item.id,
-        label: item.label,
-        group: t('nav.goTo'),
-        icon: item.icon ? <Icon name={item.icon} size={16} /> : undefined,
-        onSelect: () =>
-          isExternalPath(item.path) ? openExternal(item.path) : void navigate(item.path),
-      })),
-    // canSee depende de la sesión (permisos).
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [navigation, session, navigate, t],
-  );
-  return { navigation, canSee, paletteItems };
+  return { navigation, canSee };
 }
 
 function useUserMenuItems(): UserMenuItem[] {
@@ -85,6 +67,8 @@ function SearchButton({ onOpen }: { onOpen: () => void }) {
       size="sm"
       className="w-full max-w-xs justify-start text-muted-foreground max-sm:w-9 max-sm:justify-center max-sm:px-0"
       aria-label={t('search.button')}
+      aria-keyshortcuts="Control+K Meta+K"
+      aria-haspopup="dialog"
       onClick={onOpen}
     >
       <Icon name="search" size={16} />
@@ -101,7 +85,7 @@ export function MainLayout() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const { navigation, canSee, paletteItems } = useNavigationModel();
+  const { navigation, canSee } = useNavigationModel();
 
   const userItems = useUserMenuItems();
 
@@ -167,7 +151,12 @@ export function MainLayout() {
       }
     >
       <Outlet />
-      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} items={paletteItems} />
+      <GlobalSearch
+        open={paletteOpen}
+        onOpenChange={setPaletteOpen}
+        navigation={navigation}
+        signOut={() => void signOut()}
+      />
     </AppShell>
   );
 }

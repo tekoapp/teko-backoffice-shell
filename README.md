@@ -101,6 +101,38 @@ El cruzado verifica las pantallas de los MFE: necesita versiones publicadas que 
 `pnpm mfe:add|remove|list|sync-channel` (`scripts/mfe/`). Canal por rama: `beta` en develop, `next` en qa, `latest` en
 master.
 
+## Buscador global (Ctrl/Cmd + K)
+
+Se abre con `Ctrl+K` / `Cmd+K` o con el botón de la barra superior. Busca, por grupos:
+
+- **Recientes**: las últimas 8 pantallas o acciones de cada usuario (`localStorage`, sin datos de personas).
+- **Pantallas**: el mismo árbol del menú lateral, con el mismo filtro de permisos. Ignora mayúsculas y acentos.
+- **Acciones**: tema, idioma, cerrar sesión y las que aporte cada MFE.
+- **Datos**: los buscadores de cada MFE, desde 2 caracteres, con espera de 250 ms y cancelación de la consulta anterior.
+  Hoy: usuarios por nombre o correo (`operations`, permiso `teko:user.read`). Sin pantalla de detalle, se copia el correo.
+
+### Aporte de un MFE (extensión del manifest)
+
+Campo **opcional** `palette` junto al `TekoBackofficeModule`. `@konnectere/contracts` no lo declara ni lo valida: es
+compatible hacia atrás. El shell lo valida en `src/palette/contribution.ts`; uno mal formado se ignora con un aviso en
+consola, sin afectar al módulo. Las rutas de las acciones deben ser internas.
+
+```ts
+palette?: {
+  keywords?: Record<string /* id de navegación */, string[]>;
+  actions?: { id; label; labelKey?; path; permission?; icon?; keywords? }[];
+  searchProviders?: {
+    id; label; labelKey?; permission?;
+    search(query: string, options: { signal: AbortSignal }): Promise<
+      { id; title; subtitle?; path?; copyText? }[]
+    >;
+  }[];
+};
+```
+
+`labelKey` es una clave del catálogo i18n del módulo (namespace = su `id`). El permiso del buscador o de la acción solo
+decide qué se muestra: el BFF y el core vuelven a validarlo.
+
 ## GitHub Actions
 
 Cada job se evalúa antes de tomar un runner. Variables de organización o de repo:
