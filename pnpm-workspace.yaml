@@ -10,3 +10,6 @@ permissions:
   '@tanstack/react-table':
     build: false
     skills: false
+overrides:
+  # GHSA-rx28-c24h-x234 y GHSA-w7p6-25gg-jppr (DoS en ws < 8.23.2), vía @module-federation/dts-plugin.
+  ws@>=8.0.0 <8.23.2: '>=8.23.3 <9'
