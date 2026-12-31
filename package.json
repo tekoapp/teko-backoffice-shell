@@ -25,6 +25,7 @@
     "e2e": "playwright test",
     "e2e:real": "node scripts/run-e2e-real.mjs",
     "e2e:stack": "node scripts/guardian-bootstrap.mjs",
+    "e2e:core": "node scripts/core-e2e.mjs",
     "e2e:stack:down": "docker compose --env-file e2e/.state/compose.env -f e2e/docker-compose.e2e.yml down",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
