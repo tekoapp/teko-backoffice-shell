@@ -12,6 +12,8 @@
 
 ## Resumen
 
+Primera ejecución. El resultado final está en «Cierre de DEF-BO-004».
+
 | Corrida                                                           | Pasaron | Fallaron | No ejecutados |
 | ----------------------------------------------------------------- | ------- | -------- | ------------- |
 | e2e con sesión simulada (no usa guardian)                         | 19      | 0        | 0             |
@@ -45,13 +47,13 @@
 
 ## Defectos
 
-| ID         | Severidad | Descripción                                                                                                                                                                                                                  | Estado  |
-| ---------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| DEF-BO-004 | alta      | `e2e/support/core.ts` registra un usuario y entra enseguida. El core exige ahora correo verificado (TekoApp-Backend `f51bd27`, #90): el usuario queda `PENDING_VERIFICATION` y el login responde 401. No depende de guardian | abierto |
+| ID         | Severidad | Descripción                                                                                                                                                                                                                  | Estado                                 |
+| ---------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| DEF-BO-004 | alta      | `e2e/support/core.ts` registra un usuario y entra enseguida. El core exige ahora correo verificado (TekoApp-Backend `f51bd27`, #90): el usuario queda `PENDING_VERIFICATION` y el login responde 401. No depende de guardian | corregido (ver «Cierre de DEF-BO-004») |
 
 Repro: `pnpm e2e:real` con el core en una versión que incluya `f51bd27`. Diagnóstico: se agregó de forma temporal, después
 del onboarding, un `update users set status = 'ACTIVE'` sobre la base e2e local; con eso pasan los 9 casos. El archivo se
-restauró y no forma parte del commit. Arreglo propuesto: verificar el correo con el enlace que llega a MailHog.
+restauró y no forma parte del commit. El arreglo verifica el correo con el enlace que llega a MailHog.
 
 ## Logs de servicios
 
@@ -86,7 +88,34 @@ son de configuración de desarrollo (sin Redis, SMS ni correo reales, `http`, cl
 
 `test/qa/informes/artefactos/guardian-1.13/` (ignorado por git): logs, JSON de Playwright y captura del login de guardian.
 
+## Cierre de DEF-BO-004 (segunda ejecución, 22:32 a 22:45)
+
+`e2e/support/core.ts` ahora verifica el correo como lo haría el usuario: toma el token del enlace que llega a MailHog y
+lo confirma con `POST /auth/email/verify`, sin tocar la base. Código probado: TekoApp-Backend `c5be1d9` (rama local
+`feat/auth-mfa-totp`); auth-bff y core-bff sin cambios.
+
+| Corrida                                     | Pasaron | Fallaron | No ejecutados |
+| ------------------------------------------- | ------- | -------- | ------------- |
+| `pnpm e2e:real` (7 del cruzado y 2 de humo) | 9       | 0        | 0             |
+| `pnpm e2e`                                  | 19      | 0        | 0             |
+
+`pnpm lint`, `pnpm typecheck` y Prettier sobre `e2e/` sin avisos.
+
+| Servicio               | `ERROR`/`FATAL` | 5xx | No manejadas | `WARN` |
+| ---------------------- | --------------- | --- | ------------ | ------ |
+| compose del backoffice | 1               | 0   | 0            | 10     |
+| core                   | 2               | 1   | 0            | 6      |
+| auth-bff y core-bff    | 0               | 0   | 0            | 0      |
+
+- Core: el mismo 503 de `healthcheck` al arrancar, un 409 (doble decisión) y tres 404 (baja de categoría), esperados. Ya
+  no hay 401 en `POST /auth/login`.
+- Guardian: una línea `Falló un ciclo del despachador de webhooks; se reintenta en el próximo`, sin causa en el log,
+  unos 55 minutos antes de la corrida, con el stack en espera. No se repitió. El stack no configura webhooks. Queda como
+  observación.
+
+Evidencia: `test/qa/informes/artefactos/guardian-1.13-bo004/` (ignorado por git).
+
 ## Veredicto
 
-APROBADO CON OBSERVACIONES para guardian 1.13.0: ningún fallo se atribuye a la subida. La corrida real completa sigue en
-rojo sin ajustes por DEF-BO-004, que hay que corregir aparte.
+APROBADO CON OBSERVACIONES: con DEF-BO-004 corregido, el e2e real pasa completo (9 de 9) con guardian 1.13.0. Las
+observaciones son el error aislado del despachador de webhooks y que el core se sirvió desde una rama local.

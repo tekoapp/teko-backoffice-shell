@@ -9,6 +9,7 @@ import { resolve } from 'node:path';
 import { parseEnv } from 'node:util';
 
 const ORIGIN = 'http://localhost:3100';
+const MAILHOG = 'http://localhost:58025';
 const PREFIX = `${ORIGIN}/tekoapp-backend/api/v1`;
 // Credenciales de los datos sembrados del core e2e local (ya públicas en su seed); no sirven fuera de ese stack.
 const PASSWORD = 'E2e-Passw0rd!';
@@ -94,6 +95,32 @@ interface User {
   firstName: string;
 }
 
+/**
+ * Verifica el correo como lo haría el usuario: toma el token del enlace que llegó a MailHog y lo confirma en el core.
+ * El correo sale después de responder el onboarding, así que reintenta.
+ */
+async function verifyEmail(email: string): Promise<void> {
+  const url = `${MAILHOG}/api/v2/search?kind=to&query=${encodeURIComponent(email)}`;
+  for (let attempt = 0; attempt < 50; attempt += 1) {
+    const { items } = (await (await fetch(url)).json()) as {
+      items: { Content: { Body: string } }[];
+    };
+    for (const item of items) {
+      // El cuerpo viaja en quoted-printable.
+      const body = item.Content.Body.replace(/=\r?\n/g, '').replace(/=([0-9A-F]{2})/g, (_, hex) =>
+        String.fromCharCode(Number.parseInt(hex as string, 16)),
+      );
+      const token = /verify-email\/confirm\?token=([\w.-]+)/.exec(body)?.[1];
+      if (token) {
+        await ok('/auth/email/verify', { method: 'POST', basic: true, body: { token } });
+        return;
+      }
+    }
+    await new Promise((done) => setTimeout(done, 200));
+  }
+  throw new Error(`no llegó el correo de verificación de ${email}`);
+}
+
 async function registerUser(prefix: string, firstName: string): Promise<User> {
   const email = `${prefix}_${randomBytes(4).toString('hex')}@e2e.tekoapp.local`;
   await ok('/onboarding', {
@@ -109,6 +136,7 @@ async function registerUser(prefix: string, firstName: string): Promise<User> {
       acceptTerms: true,
     },
   });
+  await verifyEmail(email);
   const token = await login(email, PASSWORD);
   const pending = await ok<{ documentType: string; referenceId: string }[]>(
     '/legal/consents/pending',
