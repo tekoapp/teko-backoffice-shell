@@ -42,3 +42,7 @@ configurar.
 ## Veredicto
 
 APROBADO CON OBSERVACIONES: todo en verde; queda la observación de auditoría del core.
+
+## Evidencia
+
+`test/qa/informes/artefactos/m2m-ip/logs/` (ignorado por git).
