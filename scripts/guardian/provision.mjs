@@ -1,4 +1,13 @@
-import { PERMISSIONS, RESOURCE, RETIRED_ROLES, ROLES, USERS, clientSettings } from './desired.mjs';
+import {
+  PERMISSIONS,
+  RESOURCE,
+  RETIRED_ROLES,
+  ROLES,
+  USERS,
+  clientSettings,
+  coreBffClientSettings,
+  coreBffServiceClientSettings,
+} from './desired.mjs';
 import { authorize } from './interaction.mjs';
 import { newPassword } from './state.mjs';
 
@@ -45,8 +54,7 @@ async function ensureRoles(api, base, resourceId) {
 }
 
 /** El secreto solo viaja al crear o rotar: si no quedó guardado, se rota. */
-async function ensureClient(api, base, origins, saved) {
-  const settings = clientSettings(origins);
+async function ensureClient(api, base, settings, saved) {
   const found = (await api.list(`${base}/clients`)).find(
     (client) => client.name === settings.name && client.status === 'active',
   );
@@ -106,13 +114,20 @@ export async function enrollUsers({ issuer, clientId, redirectUri, accounts, use
   }
 }
 
-export async function provision(api, { origins, state }) {
+export async function provision(api, { issuer, origins, state }) {
   const tenant = (await api.list('/tenants')).find((candidate) => candidate.slug === 'platform');
   if (!tenant) throw new Error('falta el tenant platform (¿corrió el seed de guardian?)');
   const base = `/tenants/${tenant.id}`;
   const resource = await ensureResource(api, base);
   const roleIds = await ensureRoles(api, base, resource.id);
-  const client = await ensureClient(api, base, origins, state);
+  const client = await ensureClient(api, base, clientSettings(origins), state);
+  const coreBff = await ensureClient(api, base, coreBffClientSettings(issuer), state.coreBff ?? {});
+  const coreBffService = await ensureClient(
+    api,
+    base,
+    coreBffServiceClientSettings(),
+    state.coreBffService ?? {},
+  );
   const users = await ensureUsers(api, base, roleIds, state.users ?? {});
-  return { tenantId: tenant.id, ...client, users };
+  return { tenantId: tenant.id, ...client, coreBff, coreBffService, users };
 }
