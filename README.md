@@ -109,7 +109,8 @@ Se abre con `Ctrl+K` / `Cmd+K` o con el botón de la barra superior. Busca, por 
 - **Pantallas**: el mismo árbol del menú lateral, con el mismo filtro de permisos. Ignora mayúsculas y acentos.
 - **Acciones**: tema, idioma, cerrar sesión y las que aporte cada MFE.
 - **Datos**: los buscadores de cada MFE, desde 2 caracteres, con espera de 250 ms y cancelación de la consulta anterior.
-  Hoy: usuarios por nombre o correo (`operations`, permiso `teko:user.read`). Sin pantalla de detalle, se copia el correo.
+  Hoy: usuarios por nombre o correo y profesionales por nombre, correo o documento (`operations`, permisos
+  `teko:user.read` y `teko:professionals.read`). Sin pantalla de detalle, se copia el correo.
 
 ### Aporte de un MFE (extensión del manifest)
 

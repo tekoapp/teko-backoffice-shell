@@ -216,8 +216,8 @@ importers:
         specifier: npm:@tekoapp/teko-backoffice-finance-web@0.2.0-beta.4
         version: '@tekoapp/teko-backoffice-finance-web@0.2.0-beta.4(f227be45a03c1592f4b825f605a0c379)'
       '@tekoapp/operations-web':
-        specifier: npm:@tekoapp/teko-backoffice-operations-web@0.2.0-beta.4
-        version: '@tekoapp/teko-backoffice-operations-web@0.2.0-beta.4(f227be45a03c1592f4b825f605a0c379)'
+        specifier: npm:@tekoapp/teko-backoffice-operations-web@0.2.0-beta.5
+        version: '@tekoapp/teko-backoffice-operations-web@0.2.0-beta.5(f227be45a03c1592f4b825f605a0c379)'
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -2205,8 +2205,8 @@ packages:
       react-hook-form: ^7.60.0
       react-router: ^8.5.0
 
-  '@tekoapp/teko-backoffice-operations-web@0.2.0-beta.4':
-    resolution: {integrity: sha512-vTBAcrgHmwztV0uJlxC2+Q5bva27+BIpw0xGIMu+AK71to7htP7j71G1zFuJ9iu1IsjfbMcdnqwAWz+QMTbHvQ==, tarball: https://npm.pkg.github.com/download/@tekoapp/teko-backoffice-operations-web/0.2.0-beta.4/d344f30a7468a553245b9869643636b2f054354b}
+  '@tekoapp/teko-backoffice-operations-web@0.2.0-beta.5':
+    resolution: {integrity: sha512-0mW8Z45GhIfFHgdObg8gtsBZTr41yKDOI+pw16gW2R578Y8Xh2djTwI6HaD/qHzWeadTbgy+8W1x03O1hHRYbg==, tarball: https://npm.pkg.github.com/download/@tekoapp/teko-backoffice-operations-web/0.2.0-beta.5/c3d81f1aac5d1070e03152893759b9ba48f4bd0f}
     engines: {node: '>=24'}
     peerDependencies:
       '@konnectere/auth-web': ^1.1.0
@@ -6460,7 +6460,7 @@ snapshots:
       - vest
       - yup
 
-  '@tekoapp/teko-backoffice-operations-web@0.2.0-beta.4(f227be45a03c1592f4b825f605a0c379)':
+  '@tekoapp/teko-backoffice-operations-web@0.2.0-beta.5(f227be45a03c1592f4b825f605a0c379)':
     dependencies:
       '@hookform/resolvers': 7.0.25(ajv@8.20.0)(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(zod@4.6.7)
       '@konnectere/auth-web': '@konnectere/konnectere-auth-web@1.1.0(@konnectere/konnectere-contracts@1.16.0(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@konnectere/konnectere-ui@1.1.0(@tanstack/react-table@9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1))(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(@tanstack/react-table@9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(ajv@8.20.0)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)'
