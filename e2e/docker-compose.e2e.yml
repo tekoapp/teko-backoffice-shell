@@ -18,7 +18,7 @@ services:
       retries: 20
 
   guardian:
-    image: ghcr.io/josepanz/guardian-standalone:1.12.1
+    image: ghcr.io/josepanz/guardian-standalone:1.13.0
     depends_on:
       guardian-postgres:
         condition: service_healthy
