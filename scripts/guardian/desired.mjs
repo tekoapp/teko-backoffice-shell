@@ -1,5 +1,9 @@
 /** Estado que el bootstrap deja en guardian: recurso, catálogo, roles, cliente y usuarios de e2e. */
 export const RESOURCE = { identifier: 'urn:tekoapp:admin', name: 'TekoApp Admin' };
+/** Audiencia de la API interna de auth-bff (`/internal/*`). */
+export const AUTH_BFF_AUDIENCE = 'urn:teko-backoffice:auth-bff';
+/** Audiencia de la API del core para sus clientes de máquina. */
+export const CORE_API_AUDIENCE = 'urn:tekoapp:api';
 
 const DASHBOARD = 'dashboard:read';
 const crud = (name) => ['create', 'read', 'update', 'delete'].map((action) => `${name}:${action}`);
@@ -74,5 +78,50 @@ export function clientSettings(origins) {
     postLogoutRedirectUris: origins.map((origin) => `${origin}/auth/logged-out`),
     mfa: { mode: 'required', allowedFactors: ['totp'] },
     accessTokenTtlSeconds: 600,
+  };
+}
+
+/**
+ * core-bff tiene dos clientes de máquina, uno por destino, para que ningún token lleve la audiencia del otro.
+ *
+ * Canje (RFC 8693) hacia el core: solo token exchange. Sus audiencias son la del core y el emisor, sin pedir
+ * ninguna en el canje: guardian 1.13 no agrega el emisor por sí solo y sin él el token no sirve en `/userinfo`,
+ * de donde el core saca el correo y el nombre del staff. Los scopes OIDC son los que conserva el canje.
+ */
+export function coreBffClientSettings(issuer) {
+  return {
+    name: 'teko-backoffice-core-bff',
+    type: 'confidential',
+    tokenEndpointAuthMethod: 'client_secret_basic',
+    grantTypes: ['urn:ietf:params:oauth:grant-type:token-exchange'],
+    scopes: ['openid', 'profile', 'email'],
+    audiences: [RESOURCE.identifier, issuer],
+    accessTokenTtlSeconds: 300,
+  };
+}
+
+/** `client_credentials` hacia la API interna de auth-bff: solo puede refrescar sesiones. */
+export function coreBffServiceClientSettings() {
+  return {
+    name: 'teko-backoffice-core-bff-internal',
+    type: 'confidential',
+    tokenEndpointAuthMethod: 'client_secret_basic',
+    grantTypes: ['client_credentials'],
+    scopes: ['auth-bff:session.refresh'],
+    audiences: [AUTH_BFF_AUDIENCE],
+    accessTokenTtlSeconds: 300,
+  };
+}
+
+/** `client_credentials` hacia el core: solo para que acepte la IP del navegador que reenvía core-bff. */
+export function coreBffApiClientSettings() {
+  return {
+    name: 'teko-backoffice-core-bff-api',
+    type: 'confidential',
+    tokenEndpointAuthMethod: 'client_secret_basic',
+    grantTypes: ['client_credentials'],
+    scopes: ['tekoapp:ip.forward'],
+    audiences: [CORE_API_AUDIENCE],
+    accessTokenTtlSeconds: 300,
   };
 }

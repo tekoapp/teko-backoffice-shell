@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { PERMISSIONS, RETIRED_ROLES, ROLES, USERS, clientSettings } from './desired.mjs';
+import {
+  PERMISSIONS,
+  RETIRED_ROLES,
+  ROLES,
+  USERS,
+  clientSettings,
+  coreBffApiClientSettings,
+  coreBffClientSettings,
+  coreBffServiceClientSettings,
+} from './desired.mjs';
 
 const PERMISSION_KEY = /^[a-z][a-z0-9_-]{0,40}(:[a-z0-9_*-]{1,40}){0,3}$/;
 
@@ -36,6 +45,38 @@ describe('estado deseado en guardian', () => {
         'http://localhost:5173/auth/logged-out',
         'http://localhost:5300/auth/logged-out',
       ],
+    });
+  });
+
+  it('core-bff canjea con un cliente que solo llega al core (y a userinfo)', () => {
+    const client = coreBffClientSettings('http://localhost:8090');
+
+    expect(client).toMatchObject({
+      name: 'teko-backoffice-core-bff',
+      type: 'confidential',
+      grantTypes: ['urn:ietf:params:oauth:grant-type:token-exchange'],
+      audiences: ['urn:tekoapp:admin', 'http://localhost:8090'],
+      scopes: ['openid', 'profile', 'email'],
+      accessTokenTtlSeconds: 300,
+    });
+    expect(client).not.toHaveProperty('redirectUris');
+  });
+
+  it('y llama a auth-bff con otro que solo puede refrescar sesiones', () => {
+    expect(coreBffServiceClientSettings()).toMatchObject({
+      name: 'teko-backoffice-core-bff-internal',
+      grantTypes: ['client_credentials'],
+      audiences: ['urn:teko-backoffice:auth-bff'],
+      scopes: ['auth-bff:session.refresh'],
+    });
+  });
+
+  it('y con un tercero que solo puede reenviar la IP al core', () => {
+    expect(coreBffApiClientSettings()).toMatchObject({
+      name: 'teko-backoffice-core-bff-api',
+      grantTypes: ['client_credentials'],
+      audiences: ['urn:tekoapp:api'],
+      scopes: ['tekoapp:ip.forward'],
     });
   });
 });

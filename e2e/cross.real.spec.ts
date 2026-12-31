@@ -5,6 +5,8 @@ import {
   core,
   createPendingRefunds,
   expireBffSessions,
+  expireSessionToken,
+  sessionTokenExpiry,
   sql,
   type PendingRefund,
 } from './support/core';
@@ -20,6 +22,8 @@ test.use({ actionTimeout: 20_000 });
 const SHOTS = 'e2e/artifacts';
 const REASON_OK = 'Revisado con las dos partes del servicio';
 const REASON_NO = 'El trabajo se completó según lo acordado';
+/** IP de documentación (RFC 5737): no puede ser la de ninguna pieza del stack. */
+const BROWSER_IP = '203.0.113.9';
 
 let admin: string;
 let refunds: PendingRefund[];
@@ -153,6 +157,7 @@ test('@real teko-readonly: sin Finanzas ni Catálogos y 403 por URL y por API', 
 
 test('@real teko-finance: lista, aprueba, rechaza y la doble decisión da 409', async ({ page }) => {
   const account = await loginStaff(page, 'finance', { path: '/finance' });
+  await page.setExtraHTTPHeaders({ 'x-forwarded-for': BROWSER_IP });
   const [toApprove, toReject, toRace] = refunds as [PendingRefund, PendingRefund, PendingRefund];
   const main = page.getByRole('main');
   for (const refund of refunds) {
@@ -173,6 +178,14 @@ test('@real teko-finance: lista, aprueba, rechaza y la doble decisión da 409', 
   expect(approved.status).toBe('APPROVED');
   expect(approved.decisionReason).toBe(REASON_OK);
   expect(approved.decidedBy).toBe(staffReferenceId(account.email));
+  // El core auditó la decisión con la IP del navegador, no con la de core-bff.
+  expect(
+    sql(
+      `select distinct a.ip_address from audit_logs a join refund_requests r on a.record_id = r.id::text
+       where a.table_name = 'refund_requests' and a.operation_type = 'UPDATE'
+       and r.reference_id = '${toApprove.referenceId}'`,
+    ),
+  ).toBe(BROWSER_IP);
   expect(
     sql(`select status from payments where reference_id = '${toApprove.paymentReferenceId}'`),
   ).toBe('REFUNDED');
@@ -289,4 +302,18 @@ test('@real sesión vencida: vuelve a pasar por guardian y pide login sin SSO', 
   await page.context().clearCookies();
   await page.goto('/operations');
   await expect(password).toBeVisible();
+});
+
+test('@real token vencido: core-bff pide el nuevo a auth-bff con su identidad de guardian', async ({
+  page,
+}) => {
+  expireBffSessions();
+  await loginStaff(page, 'finance', { path: '/finance' });
+  expireSessionToken();
+
+  const res = await page.request.get('/api/finance/v1/refund-requests');
+
+  // auth-bff aceptó el token client_credentials, refrescó contra guardian y core-bff canjeó el nuevo.
+  expect(res.status()).toBe(200);
+  expect(sessionTokenExpiry()).toBeGreaterThan(Date.now());
 });

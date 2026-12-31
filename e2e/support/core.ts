@@ -1,34 +1,26 @@
 /**
  * Cliente mínimo del core (TekoApp-Backend e2e, :3100) para preparar datos y verificar resultados por fuera de la UI.
- * Lee las credenciales del cliente web y del admin sembrado del stack e2e; nunca del `.env` real.
+ * En las rutas previas a la sesión se identifica con `X-Client-Id`; a `/admin` entra con el JWT del admin sembrado.
  */
 import { execFileSync } from 'node:child_process';
 import { constants, publicEncrypt, randomBytes, randomInt } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { parseEnv } from 'node:util';
+import { E2E_PUBLIC_CLIENT_ID } from '../../scripts/guardian/core-env.mjs';
 
 const ORIGIN = 'http://localhost:3100';
-const MAILHOG = 'http://localhost:58025';
+// Ajustables para correr el cruzado contra un stack del core aislado (otros puertos y contenedores).
+const MAILHOG = process.env.E2E_MAILHOG_URL ?? 'http://localhost:58025';
+const PG_CONTAINER = process.env.E2E_PG_CONTAINER ?? 'tekoapp-e2e-postgres';
 const PREFIX = `${ORIGIN}/tekoapp-backend/api/v1`;
 // Credenciales de los datos sembrados del core e2e local (ya públicas en su seed); no sirven fuera de ese stack.
 const PASSWORD = 'E2e-Passw0rd!';
 // eslint-disable-next-line sonarjs/no-hardcoded-passwords
 const ADMIN = { email: 'admin@tekoapp.com.py', password: 'Tekoapp123!' };
 
-const backendDir = () =>
-  resolve(process.env.E2E_BACKEND_DIR ?? resolve(process.cwd(), '../../TekoApp-Backend'));
-
-function webBasic(): string {
-  const env = parseEnv(readFileSync(resolve(backendDir(), '.env.e2e'), 'utf8'));
-  const credentials = `tekoapp-web:${env.WEB_CLIENT_SECRET}`;
-  return `Basic ${Buffer.from(credentials).toString('base64')}`;
-}
-
 interface CallOptions {
   method?: string;
   token?: string;
-  basic?: boolean;
+  /** Ruta previa a la sesión: manda `X-Client-Id`. */
+  client?: boolean;
   body?: unknown;
 }
 
@@ -40,11 +32,11 @@ export interface CoreResponse<T> {
 /** Llamada al core: devuelve el status y el `data` del sobre. */
 export async function core<T = Record<string, unknown>>(
   path: string,
-  { method = 'GET', token, basic, body }: CallOptions = {},
+  { method = 'GET', token, client, body }: CallOptions = {},
 ): Promise<CoreResponse<T>> {
   const headers: Record<string, string> = {};
   if (token) headers.authorization = `Bearer ${token}`;
-  if (basic) headers.authorization = webBasic();
+  if (client) headers['x-client-id'] = E2E_PUBLIC_CLIENT_ID;
   if (body !== undefined) headers['content-type'] = 'application/json';
   const res = await fetch(`${PREFIX}${path}`, {
     method,
@@ -70,7 +62,7 @@ async function ok<T = Record<string, unknown>>(
 }
 
 async function encrypt(plain: string): Promise<string> {
-  const { publicKeyPem } = await ok<{ publicKeyPem: string }>('/auth/public-key', { basic: true });
+  const { publicKeyPem } = await ok<{ publicKeyPem: string }>('/auth/public-key', { client: true });
   return publicEncrypt(
     { key: publicKeyPem, padding: constants.RSA_PKCS1_OAEP_PADDING, oaepHash: 'sha256' },
     Buffer.from(plain),
@@ -78,11 +70,11 @@ async function encrypt(plain: string): Promise<string> {
 }
 
 async function login(email: string, password: string): Promise<string> {
-  const { nonce } = await ok<{ nonce: string }>('/auth/nonce', { method: 'POST', basic: true });
+  const { nonce } = await ok<{ nonce: string }>('/auth/nonce', { method: 'POST', client: true });
   const encryptedPassword = await encrypt(JSON.stringify({ password, nonce }));
   const { accessToken } = await ok<{ accessToken: string }>('/auth/login', {
     method: 'POST',
-    basic: true,
+    client: true,
     body: { email, encryptedPassword },
   });
   return accessToken;
@@ -112,7 +104,7 @@ async function verifyEmail(email: string): Promise<void> {
       );
       const token = /verify-email\/confirm\?token=([\w.-]+)/.exec(body)?.[1];
       if (token) {
-        await ok('/auth/email/verify', { method: 'POST', basic: true, body: { token } });
+        await ok('/auth/email/verify', { method: 'POST', client: true, body: { token } });
         return;
       }
     }
@@ -125,7 +117,7 @@ async function registerUser(prefix: string, firstName: string): Promise<User> {
   const email = `${prefix}_${randomBytes(4).toString('hex')}@e2e.tekoapp.local`;
   await ok('/onboarding', {
     method: 'POST',
-    basic: true,
+    client: true,
     body: {
       firstName,
       lastName: 'Prueba',
@@ -240,7 +232,7 @@ export function sql(query: string): string {
   return execFileSync(
     // eslint-disable-next-line sonarjs/no-os-command-from-path
     'docker',
-    ['exec', 'tekoapp-e2e-postgres', 'psql', '-U', 'postgres', '-d', 'tekoapp_e2e', '-tAc', query],
+    ['exec', PG_CONTAINER, 'psql', '-U', 'postgres', '-d', 'tekoapp_e2e', '-tAc', query],
     { encoding: 'utf8' },
   ).trim();
 }
@@ -250,4 +242,37 @@ export function expireBffSessions(): void {
   // Herramienta local de pruebas: docker se toma del PATH de quien corre el e2e.
   // eslint-disable-next-line sonarjs/no-os-command-from-path
   execFileSync('docker', ['exec', 'tkb-e2e-redis-1', 'redis-cli', 'flushall']);
+}
+
+function redis(args: string[], input?: string): string {
+  // Herramienta local de pruebas: docker se toma del PATH de quien corre el e2e.
+  // eslint-disable-next-line sonarjs/no-os-command-from-path
+  return execFileSync('docker', ['exec', '-i', 'tkb-e2e-redis-1', 'redis-cli', ...args], {
+    encoding: 'utf8',
+    ...(input === undefined ? {} : { input }),
+  }).trim();
+}
+
+/** Vencimiento (epoch ms) del access token guardado en la única sesión del BFF. */
+export function sessionTokenExpiry(): number {
+  const session = JSON.parse(redis(['get', sessionKey()])) as {
+    tokens: { accessTokenExpiresAt: number };
+  };
+  return session.tokens.accessTokenExpiresAt;
+}
+
+/** Da por vencido el access token de la sesión, sin tocar la sesión ni su refresh token. */
+export function expireSessionToken(): void {
+  const key = sessionKey();
+  const session = JSON.parse(redis(['get', key])) as {
+    tokens: { accessTokenExpiresAt: number };
+  };
+  session.tokens.accessTokenExpiresAt = 0;
+  redis(['-x', 'psetex', key, redis(['pttl', key])], JSON.stringify(session));
+}
+
+function sessionKey(): string {
+  const [key, ...others] = redis(['keys', 'knx:sess:*']).split('\n').filter(Boolean);
+  if (!key || others.length > 0) throw new Error('se esperaba una sola sesión del BFF');
+  return key;
 }
