@@ -1,6 +1,6 @@
 /**
  * Suite: buscador global (Ctrl/Cmd + K) sobre el shell simulado con MSW y la identidad de TekoApp
- * Casos: CP-BO-BUSQ-001..004
+ * Casos: CP-BO-BUSQ-001..005
  * Tipo: e2e + capturas   Prioridad: P1
  * Precondiciones: build con `VITE_MOCKS=true` (lo arma playwright.config.ts) y sesión sembrada.
  */
@@ -52,6 +52,15 @@ test('busca usuarios y copia el correo del elegido', async ({ page, context }) =
   await expect(page.getByText('Copiado: ana.benitez@example.com')).toBeVisible();
 });
 
+test('busca profesionales y muestra su estado traducido', async ({ page }) => {
+  await page.goto('/');
+  await open(page);
+
+  await input(page).fill('juana');
+
+  await expect(option(page, /Juana Ortiz.*Electricidad · Suspendido/)).toBeVisible();
+});
+
 test.describe('solo lectura', () => {
   test.use({ sessionPermissions: ['teko:dashboard.read'] });
 
@@ -63,6 +72,7 @@ test.describe('solo lectura', () => {
     await expect(option(page, /Finanzas|Catálogos|Crear categoría|guardian/)).toHaveCount(0);
     await input(page).fill('ana');
     await expect(page.getByRole('group', { name: 'Usuarios' })).toHaveCount(0);
+    await expect(page.getByRole('group', { name: 'Profesionales' })).toHaveCount(0);
   });
 });
 

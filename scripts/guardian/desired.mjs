@@ -27,6 +27,7 @@ export const PERMISSIONS = [
   'professional-document-types:catalog:manage',
   'professional-documents:review:manage',
   'professional-portfolio:review:manage',
+  'professionals:read',
   'professionals:verification:manage',
   'categories:catalog:manage',
   'material-catalog:catalog:manage',

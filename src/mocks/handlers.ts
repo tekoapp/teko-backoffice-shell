@@ -17,6 +17,19 @@ const DEMO_USERS = [
   status,
 }));
 
+/** Profesionales ficticios para la búsqueda global en modo simulado. */
+const DEMO_PROFESSIONALS = [
+  ['p-carlos', 'Carlos', 'Duarte', 'carlos.duarte@example.com', 'APPROVED', 'Plomería'],
+  ['p-juana', 'Juana', 'Ortiz', 'juana.ortiz@example.com', 'SUSPENDED', 'Electricidad'],
+].map(([referenceId, firstName, lastName, email, status, categoryName]) => ({
+  referenceId,
+  firstName,
+  lastName,
+  email,
+  status,
+  categoryName,
+}));
+
 export const DEMO_SESSION: Session = {
   userId: 'u-demo',
   provider: 'guardian',
@@ -80,6 +93,15 @@ export function createHandlers(state: MockState = createMockState()): HttpHandle
       const term = (new URL(request.url).searchParams.get('search') ?? '').toLowerCase();
       const data = DEMO_USERS.filter((user) =>
         `${user.firstName} ${user.lastName} ${user.email}`.toLowerCase().includes(term),
+      );
+      return HttpResponse.json({ data });
+    }),
+    http.get('/api/operations/v1/professionals', ({ request }) => {
+      const term = (new URL(request.url).searchParams.get('search') ?? '').toLowerCase();
+      const data = DEMO_PROFESSIONALS.filter((professional) =>
+        `${professional.firstName} ${professional.lastName} ${professional.email}`
+          .toLowerCase()
+          .includes(term),
       );
       return HttpResponse.json({ data });
     }),

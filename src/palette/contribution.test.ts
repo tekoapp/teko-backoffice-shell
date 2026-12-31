@@ -62,6 +62,7 @@ describe('aporte al buscador', () => {
 
     expect(contributions.flatMap((item) => item.searchProviders ?? []).map((p) => p.id)).toEqual([
       'operations-users',
+      'operations-professionals',
     ]);
     expect(contributions.flatMap((item) => item.actions ?? []).map((a) => a.path)).toEqual([
       '/catalogs/categories/new',
