@@ -5,6 +5,8 @@ import {
   core,
   createPendingRefunds,
   expireBffSessions,
+  expireSessionToken,
+  sessionTokenExpiry,
   sql,
   type PendingRefund,
 } from './support/core';
@@ -289,4 +291,18 @@ test('@real sesión vencida: vuelve a pasar por guardian y pide login sin SSO', 
   await page.context().clearCookies();
   await page.goto('/operations');
   await expect(password).toBeVisible();
+});
+
+test('@real token vencido: core-bff pide el nuevo a auth-bff con su identidad de guardian', async ({
+  page,
+}) => {
+  expireBffSessions();
+  await loginStaff(page, 'finance', { path: '/finance' });
+  expireSessionToken();
+
+  const res = await page.request.get('/api/finance/v1/refund-requests');
+
+  // auth-bff aceptó el token client_credentials, refrescó contra guardian y core-bff canjeó el nuevo.
+  expect(res.status()).toBe(200);
+  expect(sessionTokenExpiry()).toBeGreaterThan(Date.now());
 });

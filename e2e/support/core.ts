@@ -9,7 +9,9 @@ import { resolve } from 'node:path';
 import { parseEnv } from 'node:util';
 
 const ORIGIN = 'http://localhost:3100';
-const MAILHOG = 'http://localhost:58025';
+// Ajustables para correr el cruzado contra un stack del core aislado (otros puertos y contenedores).
+const MAILHOG = process.env.E2E_MAILHOG_URL ?? 'http://localhost:58025';
+const PG_CONTAINER = process.env.E2E_PG_CONTAINER ?? 'tekoapp-e2e-postgres';
 const PREFIX = `${ORIGIN}/tekoapp-backend/api/v1`;
 // Credenciales de los datos sembrados del core e2e local (ya públicas en su seed); no sirven fuera de ese stack.
 const PASSWORD = 'E2e-Passw0rd!';
@@ -240,7 +242,7 @@ export function sql(query: string): string {
   return execFileSync(
     // eslint-disable-next-line sonarjs/no-os-command-from-path
     'docker',
-    ['exec', 'tekoapp-e2e-postgres', 'psql', '-U', 'postgres', '-d', 'tekoapp_e2e', '-tAc', query],
+    ['exec', PG_CONTAINER, 'psql', '-U', 'postgres', '-d', 'tekoapp_e2e', '-tAc', query],
     { encoding: 'utf8' },
   ).trim();
 }
@@ -250,4 +252,37 @@ export function expireBffSessions(): void {
   // Herramienta local de pruebas: docker se toma del PATH de quien corre el e2e.
   // eslint-disable-next-line sonarjs/no-os-command-from-path
   execFileSync('docker', ['exec', 'tkb-e2e-redis-1', 'redis-cli', 'flushall']);
+}
+
+function redis(args: string[], input?: string): string {
+  // Herramienta local de pruebas: docker se toma del PATH de quien corre el e2e.
+  // eslint-disable-next-line sonarjs/no-os-command-from-path
+  return execFileSync('docker', ['exec', '-i', 'tkb-e2e-redis-1', 'redis-cli', ...args], {
+    encoding: 'utf8',
+    ...(input === undefined ? {} : { input }),
+  }).trim();
+}
+
+/** Vencimiento (epoch ms) del access token guardado en la única sesión del BFF. */
+export function sessionTokenExpiry(): number {
+  const session = JSON.parse(redis(['get', sessionKey()])) as {
+    tokens: { accessTokenExpiresAt: number };
+  };
+  return session.tokens.accessTokenExpiresAt;
+}
+
+/** Da por vencido el access token de la sesión, sin tocar la sesión ni su refresh token. */
+export function expireSessionToken(): void {
+  const key = sessionKey();
+  const session = JSON.parse(redis(['get', key])) as {
+    tokens: { accessTokenExpiresAt: number };
+  };
+  session.tokens.accessTokenExpiresAt = 0;
+  redis(['-x', 'psetex', key, redis(['pttl', key])], JSON.stringify(session));
+}
+
+function sessionKey(): string {
+  const [key, ...others] = redis(['keys', 'knx:sess:*']).split('\n').filter(Boolean);
+  if (!key || others.length > 0) throw new Error('se esperaba una sola sesión del BFF');
+  return key;
 }
