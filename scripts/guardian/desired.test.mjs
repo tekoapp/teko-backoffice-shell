@@ -5,6 +5,7 @@ import {
   ROLES,
   USERS,
   clientSettings,
+  coreBffApiClientSettings,
   coreBffClientSettings,
   coreBffServiceClientSettings,
 } from './desired.mjs';
@@ -67,6 +68,15 @@ describe('estado deseado en guardian', () => {
       grantTypes: ['client_credentials'],
       audiences: ['urn:teko-backoffice:auth-bff'],
       scopes: ['auth-bff:session.refresh'],
+    });
+  });
+
+  it('y con un tercero que solo puede reenviar la IP al core', () => {
+    expect(coreBffApiClientSettings()).toMatchObject({
+      name: 'teko-backoffice-core-bff-api',
+      grantTypes: ['client_credentials'],
+      audiences: ['urn:tekoapp:api'],
+      scopes: ['tekoapp:ip.forward'],
     });
   });
 });

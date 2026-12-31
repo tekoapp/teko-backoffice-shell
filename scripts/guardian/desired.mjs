@@ -2,6 +2,8 @@
 export const RESOURCE = { identifier: 'urn:tekoapp:admin', name: 'TekoApp Admin' };
 /** Audiencia de la API interna de auth-bff (`/internal/*`). */
 export const AUTH_BFF_AUDIENCE = 'urn:teko-backoffice:auth-bff';
+/** Audiencia de la API del core para sus clientes de máquina. */
+export const CORE_API_AUDIENCE = 'urn:tekoapp:api';
 
 const DASHBOARD = 'dashboard:read';
 const crud = (name) => ['create', 'read', 'update', 'delete'].map((action) => `${name}:${action}`);
@@ -107,6 +109,19 @@ export function coreBffServiceClientSettings() {
     grantTypes: ['client_credentials'],
     scopes: ['auth-bff:session.refresh'],
     audiences: [AUTH_BFF_AUDIENCE],
+    accessTokenTtlSeconds: 300,
+  };
+}
+
+/** `client_credentials` hacia el core: solo para que acepte la IP del navegador que reenvía core-bff. */
+export function coreBffApiClientSettings() {
+  return {
+    name: 'teko-backoffice-core-bff-api',
+    type: 'confidential',
+    tokenEndpointAuthMethod: 'client_secret_basic',
+    grantTypes: ['client_credentials'],
+    scopes: ['tekoapp:ip.forward'],
+    audiences: [CORE_API_AUDIENCE],
     accessTokenTtlSeconds: 300,
   };
 }

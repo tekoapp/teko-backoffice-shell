@@ -59,7 +59,7 @@ Requiere Docker y, clonados al lado, `teko-backoffice-auth-bff` y `teko-backoffi
 El cruzado además usa `TekoApp-Backend` (`../../TekoApp-Backend` o `E2E_BACKEND_DIR`) con sus bases arriba y sembradas
 (`pnpm e2e:up` en ese repo). El core se sirve desde acá con `pnpm e2e:core` (puerto 3100), no con su `e2e:serve`, que fija
 su propio guardian. `e2e:core` carga el `.env.e2e` del core y le pone encima el issuer y el tenant de este stack, el
-`client_id` de `teko-backoffice-core-bff` en `TRUSTED_ADMIN_ACTORS` y `teko-shell-e2e` en `PUBLIC_CLIENT_IDS`
+`client_id` de `teko-backoffice-core-bff` en `TRUSTED_ADMIN_ACTORS`, el de `teko-backoffice-core-bff-api` en `TRUSTED_CLIENT_IDS` y `teko-shell-e2e` en `PUBLIC_CLIENT_IDS`
 (`scripts/guardian/core-env.mjs`). Puertos libres: 8090, 55433, 56380, 3100, 3201, 3205 y 5173.
 
 ```bash
@@ -75,7 +75,7 @@ El cruzado verifica las pantallas de los MFE: necesita versiones publicadas que 
 
 - El bootstrap (`scripts/guardian-bootstrap.mjs`) es idempotente: crea el recurso `urn:tekoapp:admin`, el catálogo de
   permisos, los roles `teko-superadmin|finance|catalogs|readonly`, el cliente `teko-backoffice` (con MFA), los clientes de
-  máquina `teko-backoffice-core-bff` (token exchange) y `teko-backoffice-core-bff-internal` (`client_credentials`) y un usuario por rol con TOTP.
+  máquina `teko-backoffice-core-bff` (token exchange) y `teko-backoffice-core-bff-internal` y `teko-backoffice-core-bff-api` (`client_credentials`) y un usuario por rol con TOTP.
 - Los secretos quedan en `e2e/.state/` (ignorado por git) y en el `.env` de auth-bff y core-bff. Van juntos con los volúmenes: si
   se borra uno hay que borrar el otro (`pnpm e2e:stack:down` y `docker volume rm tkb-e2e_guardian-postgres-data`).
 

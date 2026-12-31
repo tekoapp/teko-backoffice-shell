@@ -56,7 +56,7 @@ function writeEnv(directory, values) {
   writeFileSync(target, setEnvValues(source, values));
 }
 
-function writeBffEnvs({ tenantId, clientId, clientSecret, coreBff, coreBffService }) {
+function writeBffEnvs({ tenantId, clientId, clientSecret, coreBff, coreBffService, coreBffApi }) {
   writeEnv(AUTH_BFF_DIR, {
     AUTH_GUARDIAN_CLIENT_ID: clientId,
     AUTH_GUARDIAN_CLIENT_SECRET: clientSecret,
@@ -76,6 +76,10 @@ function writeBffEnvs({ tenantId, clientId, clientSecret, coreBff, coreBffServic
     M2M_AUDIENCE: '',
     AUTH_BFF_M2M_CLIENT_ID: coreBffService.clientId,
     AUTH_BFF_M2M_CLIENT_SECRET: coreBffService.clientSecret,
+    CORE_API_M2M_CLIENT_ID: coreBffApi.clientId,
+    CORE_API_M2M_CLIENT_SECRET: coreBffApi.clientSecret,
+    // Solo en el e2e: la IP "del navegador" la fija la prueba con X-Forwarded-For.
+    TRUST_PROXY: 'true',
   });
 }
 

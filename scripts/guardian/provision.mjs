@@ -5,6 +5,7 @@ import {
   ROLES,
   USERS,
   clientSettings,
+  coreBffApiClientSettings,
   coreBffClientSettings,
   coreBffServiceClientSettings,
 } from './desired.mjs';
@@ -128,6 +129,12 @@ export async function provision(api, { issuer, origins, state }) {
     coreBffServiceClientSettings(),
     state.coreBffService ?? {},
   );
+  const coreBffApi = await ensureClient(
+    api,
+    base,
+    coreBffApiClientSettings(),
+    state.coreBffApi ?? {},
+  );
   const users = await ensureUsers(api, base, roleIds, state.users ?? {});
-  return { tenantId: tenant.id, ...client, coreBff, coreBffService, users };
+  return { tenantId: tenant.id, ...client, coreBff, coreBffService, coreBffApi, users };
 }
