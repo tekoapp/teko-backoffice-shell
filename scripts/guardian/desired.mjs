@@ -14,6 +14,7 @@ export const PERMISSIONS = [
   DASHBOARD,
   ...crud('user'),
   'user:clients:read',
+  'user:mfa:reset',
   ...crud('role'),
   ...crud('permission'),
   'role:permission:assignment:create',

@@ -96,6 +96,10 @@ export function createHandlers(state: MockState = createMockState()): HttpHandle
       );
       return HttpResponse.json({ data });
     }),
+    http.post(
+      '/api/operations/v1/users/:referenceId/mfa/reset',
+      () => new HttpResponse(null, { status: 204 }),
+    ),
     http.get('/api/operations/v1/professionals', ({ request }) => {
       const term = (new URL(request.url).searchParams.get('search') ?? '').toLowerCase();
       const data = DEMO_PROFESSIONALS.filter((professional) =>

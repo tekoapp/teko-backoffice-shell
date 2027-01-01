@@ -31,6 +31,7 @@ describe('composición con los módulos del backoffice', () => {
   it('ordena el menú como Operación, Finanzas y Catálogos', () => {
     expect(buildNavigation(registeredModules).map((item) => item.label)).toEqual([
       'Operación',
+      'Usuarios',
       'Finanzas',
       'Catálogos',
     ]);
@@ -39,6 +40,7 @@ describe('composición con los módulos del backoffice', () => {
   it('platform:admin ve los tres grupos', () => {
     expect(paths(['platform:admin'])).toEqual([
       '/operations',
+      '/operations/users',
       '/finance',
       '/catalogs',
       '/catalogs/categories',
@@ -47,6 +49,7 @@ describe('composición con los módulos del backoffice', () => {
 
   it('cada permiso habilita solo su grupo', () => {
     expect(paths(['teko:dashboard.read'])).toEqual(['/operations']);
+    expect(paths(['teko:user.read'])).toEqual(['/operations/users']);
     expect(paths(['teko:payments-refund.manage'])).toEqual(['/finance']);
     expect(paths(['teko:categories.read'])).toEqual(['/catalogs', '/catalogs/categories']);
   });
