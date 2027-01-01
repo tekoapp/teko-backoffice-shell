@@ -1,3 +1,9 @@
+## [1.0.0-beta.4](https://github.com/tekoapp/teko-backoffice-shell/compare/v1.0.0-beta.3...v1.0.0-beta.4) (2027-01-01)
+
+### Features
+
+* restablecer el MFA de un usuario desde el backoffice ([#12](https://github.com/tekoapp/teko-backoffice-shell/issues/12)) ([3b30a03](https://github.com/tekoapp/teko-backoffice-shell/commit/3b30a03ad1eada31a58664ff700ebe57631af700))
+
 ## [1.0.0-beta.3](https://github.com/tekoapp/teko-backoffice-shell/compare/v1.0.0-beta.2...v1.0.0-beta.3) (2026-12-31)
 
 ### Features

@@ -1,6 +1,6 @@
 {
   "name": "teko-backoffice-shell",
-  "version": "1.0.0-beta.3",
+  "version": "1.0.0-beta.4",
   "private": true,
   "description": "teko-backoffice: aplicación host que compone los micro frontends",
   "license": "SEE LICENSE IN LICENSE",
