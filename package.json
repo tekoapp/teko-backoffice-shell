@@ -48,7 +48,7 @@
     "@tanstack/react-table": "9.3.1",
     "@tekoapp/catalogs-web": "npm:@tekoapp/teko-backoffice-catalogs-web@0.2.0-beta.4",
     "@tekoapp/finance-web": "npm:@tekoapp/teko-backoffice-finance-web@0.2.0-beta.4",
-    "@tekoapp/operations-web": "npm:@tekoapp/teko-backoffice-operations-web@0.2.0-beta.5",
+    "@tekoapp/operations-web": "npm:@tekoapp/teko-backoffice-operations-web@0.2.0-beta.7",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-hook-form": "7.93.0",
