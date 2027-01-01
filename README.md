@@ -42,9 +42,6 @@ pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm build && p
 E2E_PORT=5300 pnpm e2e        # Playwright con sesión simulada (MSW)
 ```
 
-> **Estado inicial:** los MFE `0.1.0` todavía no están publicados y el repo no trae `pnpm-lock.yaml`. Después de
-> publicarlos: instalar (comando de arriba), commitear el lockfile y recién entonces el CI (`--frozen-lockfile`) pasa.
-
 Sin backends: `pnpm dev:mocks` (la sesión se siembra en `sessionStorage`, clave `knx:mock:session`).
 
 ## Login
@@ -100,6 +97,25 @@ El cruzado verifica las pantallas de los MFE: necesita versiones publicadas que 
 
 `pnpm mfe:add|remove|list|sync-channel` (`scripts/mfe/`). Canal por rama: `beta` en develop, `next` en qa, `latest` en
 master.
+
+### Ambiente develop
+
+- Shell: https://teko-backoffice.vercel.app (proyecto de Vercel `teko-backoffice`, rama `develop`).
+- BFF y guardian en Render: `teko-backoffice-auth-bff`, `teko-backoffice-core-bff` y `teko-backoffice-guardian`.
+- Variables del proyecto de Vercel: `PACKAGES_TOKEN`, `AUTH_UPSTREAM`, `CORE_UPSTREAM`, `APP_NAME`, `ENVIRONMENT`,
+  `COOKIE_PREFIX`, `GUARDIAN_CONSOLE_URL`, `DEFAULT_LOCALE`, `DEFAULT_BRAND`, `BRAND_URL`, `MF_ENABLED` (`false`) y
+  `REMOTES_URL`.
+
+Los MFE de Operación, Finanzas y Catálogos **no se despliegan aparte**: son paquetes npm que el shell instala y
+empaqueta al compilar (`src/modules/registry.ts`). Publicar una versión y subirla en `package.json` del shell es todo
+el despliegue; no necesitan proyecto de Vercel, remotes ni CORS.
+
+### Si el menú solo muestra la cuenta (Autenticación)
+
+El menú y las tarjetas se filtran por los permisos de la sesión. Una cuenta sin permisos sobre el recurso
+`urn:tekoapp:admin` ve únicamente la tarjeta Autenticación. La cuenta de administración de guardian es una de ellas: la
+provisión no le asigna ningún rol `teko-*`. Entrar con un usuario de staff (por ejemplo `superadmin@tekoapp.test`) o
+asignar el rol en la consola de guardian y volver a iniciar sesión.
 
 ## Buscador global (Ctrl/Cmd + K)
 
